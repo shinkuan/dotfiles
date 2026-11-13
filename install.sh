@@ -94,6 +94,7 @@ rustup default stable
 PACKAGES=(
     # ----- Hyprland & Wayland desktop -----
     hyprland
+    hyprpm                    # split out of hyprland since 0.57; builds Hypr-DarkWindow
     hyprlock
     hypridle
     hyprpaper                 # fallback wallpaper daemon; the shell paints the wallpaper itself

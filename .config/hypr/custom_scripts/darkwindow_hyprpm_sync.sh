@@ -100,6 +100,10 @@ fi
 set_unavailable
 
 # --- Make sure the plugin is even added/enabled in hyprpm -------------------
+if ! command -v hyprpm >/dev/null 2>&1; then
+    notify "hyprpm 未安裝" "hyprpm 已從 hyprland 套件拆出，請先：sudo pacman -S hyprpm"
+    exit 0
+fi
 if ! hyprpm list 2>/dev/null | grep -q "Hypr-DarkWindow"; then
     notify "Hypr-DarkWindow 未安裝" \
         "請先：hyprpm add https://github.com/micha4w/Hypr-DarkWindow 並 hyprpm enable Hypr-DarkWindow"
