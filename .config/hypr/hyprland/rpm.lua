@@ -65,12 +65,13 @@ end
 --   3. presence: the hyprpm-built .so must actually exist on disk.
 -- The pcall + type() checks below are a final guard against an incompatible .so
 -- (e.g. a stale build after a Hyprland update that sync hasn't refreshed yet).
-if not file_exists(STATE_FILE) then return end
-if file_exists(UNAVAIL) then return end
-if not file_exists(SO) then return end
+local enabled = file_exists(STATE_FILE) and not file_exists(UNAVAIL) and file_exists(SO)
+if enabled then pcall(hl.plugin.load, SO) end
 
-pcall(hl.plugin.load, SO)
-
+-- Toggling off only reloads the config; the plugin stays loaded. Keep its
+-- shaders registered anyway: on reload the plugin re-applies each window's
+-- previous rule before Hyprland re-evaluates the rules, and an unknown shader
+-- id there fails with "Unable to find shader".
 local dw = hl.plugin.darkwindow
 if type(dw) ~= "table" or type(dw.load_shader) ~= "function" then return end
 
@@ -83,12 +84,6 @@ dw.load_shader(SHADER_VSCODE, {
         -- .. " bkg[2]=" .. util.hex_rgb("#242526") .. " similarity[2]=0.03 amount[2]=1 targetOpacity[2]=0.70",
 })
 
-hl.window_rule({
-    name                 = "windowrule-16",
-    match                = { class = "^(code)$" },
-    ["darkwindow:shade"] = SHADER_VSCODE,
-})
-
 dw.load_shader(SHADER_SPOTIFY, {
     path                    = HYPR .. "/shaders/multi_chromakey.frag",
     introduces_transparency = true,
@@ -96,6 +91,14 @@ dw.load_shader(SHADER_SPOTIFY, {
         .. " bkg[0]=" .. util.hex_rgb("#121212") .. " similarity[0]=0.03 amount[0]=1 targetOpacity[0]=0.70"
         .. " bkg[1]=" .. util.hex_rgb("#1F1F1F") .. " similarity[1]=0.03 amount[1]=1 targetOpacity[1]=0.70"
         .. " bkg[2]=" .. util.hex_rgb("#000000") .. " similarity[2]=0.03 amount[2]=1 targetOpacity[2]=0.70",
+})
+
+if not enabled then return end
+
+hl.window_rule({
+    name                 = "windowrule-16",
+    match                = { class = "^(code|com\\.microsoft\\.VSCode)$" },
+    ["darkwindow:shade"] = SHADER_VSCODE,
 })
 
 hl.window_rule({
