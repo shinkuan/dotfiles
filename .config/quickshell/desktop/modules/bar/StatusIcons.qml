@@ -76,6 +76,18 @@ Grid {
     }
 
     BarItem {
+        id: airdropItem
+
+        popout: "airdrop"
+        visible: AirDrop.available
+
+        MaterialIcon {
+            text: !AirDrop.enabled ? "wifi_tethering_off" : AirDrop.receiving ? "wifi_tethering" : "wifi_tethering_error"
+            color: AirDrop.pending.length > 0 ? airdropItem.fgAccent : AirDrop.receiving ? airdropItem.fg : airdropItem.fgDim
+        }
+    }
+
+    BarItem {
         id: batteryItem
 
         popout: "power"

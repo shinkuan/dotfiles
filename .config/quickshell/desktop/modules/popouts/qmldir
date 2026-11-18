@@ -2,6 +2,7 @@ Popouts 1.0 Popouts.qml
 AudioPopout 1.0 AudioPopout.qml
 NetworkPopout 1.0 NetworkPopout.qml
 BluetoothPopout 1.0 BluetoothPopout.qml
+AirDropPopout 1.0 AirDropPopout.qml
 CalendarPopout 1.0 CalendarPopout.qml
 ResourcesPopout 1.0 ResourcesPopout.qml
 PowerPopout 1.0 PowerPopout.qml

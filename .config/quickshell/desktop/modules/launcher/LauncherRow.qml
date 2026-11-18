@@ -136,6 +136,14 @@ Rectangle {
         }
 
         IconButton {
+            visible: root.entry.kind === "clip" && root.selected && AirDrop.available
+            icon: "wifi_tethering"
+            size: 28
+            iconSize: Config.iconSize - 4
+            onClicked: Launcher.airdropClip(root.entry.clipLine)
+        }
+
+        IconButton {
             visible: root.entry.kind === "clip" && root.selected
             icon: "delete"
             size: 28

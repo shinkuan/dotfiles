@@ -20,3 +20,4 @@ singleton Battery 1.0 Battery.qml
 singleton Summon 1.0 Summon.qml
 singleton Calendar 1.0 Calendar.qml
 singleton GameMode 1.0 GameMode.qml
+singleton AirDrop 1.0 AirDrop.qml

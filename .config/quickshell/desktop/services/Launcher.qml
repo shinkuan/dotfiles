@@ -270,6 +270,11 @@ Singleton {
         }));
     }
 
+    function airdropClip(line: string): void {
+        hide();
+        AirDrop.shareClip(line);
+    }
+
     function deleteClip(line: string): void {
         Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" | cliphist delete", "_", line]);
         clips = clips.filter(c => c.line !== line);
