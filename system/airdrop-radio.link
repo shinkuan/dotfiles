@@ -1,0 +1,7 @@
+# The AirDrop radio (TP-Link Archer T3U Plus): a fixed name for owly's
+# radio.toml, whichever USB port it is in.
+[Match]
+Property=ID_VENDOR_ID=2357 ID_MODEL_ID=0138
+
+[Link]
+Name=wlairdrop0

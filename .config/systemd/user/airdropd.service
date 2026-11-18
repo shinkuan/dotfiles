@@ -1,0 +1,19 @@
+[Unit]
+Description=AirDrop with iPhones, on owly's radio
+PartOf=graphical-session.target
+After=desktop-shell.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/bin/airdropd
+# SIGTERM gives the radio back first, which takes owlyd a few seconds.
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+Slice=background.slice
+
+[Install]
+WantedBy=graphical-session.target

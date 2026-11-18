@@ -1,0 +1,27 @@
+[package]
+name = "airdropd"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[dependencies]
+anyhow = "1"
+futures-util = { version = "0.3", default-features = false }
+getrandom = "0.3"
+nix = { version = "0.31", default-features = false, features = ["hostname", "net"] }
+openssl = "0.10"
+owly-airdrop = { git = "https://github.com/t4t5/owly", tag = "v0.4.3", features = ["mdns"] }
+owly-radio = { git = "https://github.com/t4t5/owly", tag = "v0.4.3" }
+owlyd = { git = "https://github.com/t4t5/owly", tag = "v0.4.3" }
+plist = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[profile.release]
+strip = true

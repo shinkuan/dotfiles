@@ -17,6 +17,11 @@ bind("SUPER + Super_L", dsp.global("desktop:launcherRelease"), { release = true 
 bind("SUPER + Space",   dsp.global("desktop:launcher"))
 bind("SUPER + B",       dsp.exec_cmd(V.menu))
 bind("SUPER + V",       dsp.global("desktop:clipboard"))
+local airdropd = io.open(os.getenv("HOME") .. "/.local/bin/airdropd", "r")
+if airdropd then
+    airdropd:close()
+    bind("SUPER + A", dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/airdrop share"))
+end
 bind("SUPER + D",         dsp.exec_cmd("qs -c desktop ipc call summon toggle"))
 bind("SUPER + SHIFT + D", dsp.exec_cmd("qs -c desktop ipc call summon center"))
 

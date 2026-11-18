@@ -36,7 +36,7 @@ cd ~/Documents/dotfiles
 
 `./install.sh --link` 只重新連結設定 / systemd 單元 / 腳本(不裝套件),換 branch 或新增單元後跑這個即可。
 
-腳本會:裝 yay → 裝全部套件(官方 + AUR)→ 詢問選配群組(音樂 / 遊戲 / 容器 / 虛擬化,
+腳本會:裝 yay → 裝全部套件(官方 + AUR)→ 詢問選配群組(音樂 / 遊戲 / 容器 / 虛擬化 / AirDrop,
 服務與群組只在有選時才啟用),以及要不要設定 GRUB 雙開機(os-prober 抓 Windows、記住上次選的項目;
 記住選項需要 `/boot` 在 ESP 上)→ 啟用服務(NetworkManager、bluetooth、sshd、power-profiles-daemon;有 NVIDIA 顯卡時再裝
 `power-saver-gpu`,Power saver profile 下鎖 GPU 核心 / 顯示記憶體時脈上限,原始檔在 `system/`,
@@ -44,6 +44,26 @@ cd ~/Documents/dotfiles
 → 佈建裝置權限並驗證(手把 udev uaccess 規則、ddcutil 的 i2c-dev)→ 把 `.config` symlink 進
 `~/.config`(systemd user 單元逐檔連結)、複製 `.local/bin`、桌布、`.bashrc` → 種出 `local.lua`
 與 `qt6ct.conf` → 跑 `wallpaper -f` 產生整套色票。
+
+### AirDrop(選配)
+
+選了 AirDrop 群組才會裝 [owly](https://github.com/t4t5/owly)、`system/` 裡的網卡設定，並編譯
+`tools/airdropd`(裝成 `~/.local/bin/airdropd`)。沒選的機器什麼都不會多：`airdropd` 的 user
+service 和 `SUPER + A` 都只在這個執行檔存在時才啟用,shell 的 AirDrop 圖示也只在 daemon 在跑時出現。
+
+- 需要一張專給 AirDrop 的 USB 網卡，上網的網卡不受影響。`airdrop-radio.link` 把 TP-Link Archer
+  T3U Plus(`2357:0138`)固定命名成 `wlairdrop0`;換別的網卡要改它的 USB ID。
+- NetworkManager 不管這張卡(`airdrop-radio-nm.conf`)。owly 每次交還網卡都會把它設回 managed,
+  `airdropd` 會再把它設回 unmanaged。
+- `owly-radio.toml` 只在 `/etc/owly/radio.toml` 不存在時裝，之後按機器調整。它一定要指定
+  `station`:沒指定的話 owly 會拿第一張 Wi-Fi 卡，也就是上網那張，`airdropd` 也會拒絕開 radio。
+- `rtw88-usb.conf` 關掉 RTL8812BU 切 USB 3 的動作：切不成時網卡會卡死到重插。
+- 收到的檔案進 Downloads、文字進剪貼簿、http(s) 連結用預設瀏覽器打開;不在白名單的寄件者會跳通知詢問。
+  白名單以 Apple 簽章的身分紀錄驗證 Apple 帳號，存在 `$XDG_STATE_HOME/airdropd/state.json`。
+- 送：`SUPER + A` 送選取的內容(Nautilus 選的檔案 → 反白文字 → 剪貼簿),Super+V 列表每列有
+  AirDrop 按鈕;目標在側欄的 AirDrop 面板選。電腦 → iPhone 要 iPhone 設成「所有人(10 分鐘)」。
+- 改了 `tools/airdropd` 之後:`cargo build --release --locked --manifest-path tools/airdropd/Cargo.toml`,
+  複製到 `~/.local/bin/airdropd`,`systemctl --user restart airdropd`。
 
 ### 3. 再重開機
 

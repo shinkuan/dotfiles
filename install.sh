@@ -313,15 +313,17 @@ declare -A GROUP_PACKAGES=(
     [gaming]="steam proton-ge-custom-bin"
     [containers]="docker docker-compose lazydocker"
     [virtualization]="libvirt virt-manager"
+    [airdrop]="owly"
 )
 declare -A GROUP_PROMPT=(
     [music]="Install music tools (spotify + spicetify)?"
     [gaming]="Install gaming (steam + proton-ge)?"
     [containers]="Install containers (docker + compose + lazydocker)?"
     [virtualization]="Install virtualization (libvirt + virt-manager)?"
+    [airdrop]="Set up AirDrop with iPhones (owly; needs a USB Wi-Fi card of its own)?"
 )
 declare -A SELECTED=()
-for group in music gaming containers virtualization; do
+for group in music gaming containers virtualization airdrop; do
     if ask "${GROUP_PROMPT[$group]}"; then
         SELECTED[$group]=1
         # shellcheck disable=SC2206
@@ -371,6 +373,18 @@ if grep -qsx 0x10de /sys/bus/pci/devices/*/vendor; then
     # reenable, not enable: drops the stale multi-user.target.wants link left by older versions.
     sudo systemctl reenable power-saver-gpu.service && sudo systemctl restart power-saver-gpu.service \
         || warn "power-saver-gpu could not be started"
+fi
+
+# AirDrop runs owly on a USB Wi-Fi card of its own, so the built-in one keeps
+# the internet. radio.toml is only seeded: it's tuned per machine.
+if [[ -n ${SELECTED[airdrop]:-} ]]; then
+    info "Installing AirDrop radio config (owly)..."
+    sudo install -Dm644 "$REPO_ROOT/system/airdrop-radio.link" /etc/systemd/network/10-airdrop-radio.link
+    sudo install -Dm644 "$REPO_ROOT/system/airdrop-radio-nm.conf" /etc/NetworkManager/conf.d/90-airdrop-radio.conf
+    sudo install -Dm644 "$REPO_ROOT/system/rtw88-usb.conf" /etc/modprobe.d/rtw88-usb.conf
+    [[ -e /etc/owly/radio.toml ]] || sudo install -Dm644 "$REPO_ROOT/system/owly-radio.toml" /etc/owly/radio.toml
+    sudo udevadm control --reload || warn "udev reload failed"
+    sudo nmcli general reload conf || warn "NetworkManager did not reload its config"
 fi
 
 groups_to_add=(wheel)
@@ -571,6 +585,18 @@ sudo tee /etc/libinput/local-overrides.quirks >/dev/null <<'EOT'
 MatchName=*Logitech G502*
 AttrEventCode=-REL_WHEEL_HI_RES;-REL_HWHEEL_HI_RES;
 EOT
+
+# AirDrop daemon. Its binary is what turns AirDrop on: execs.lua starts the
+# service and keybinds.lua binds SUPER+A only when it's installed. Like
+# .local/bin it's a copy: rebuild and re-install after changing tools/airdropd.
+if [[ -n ${SELECTED[airdrop]:-} ]]; then
+    info "Building airdropd (AirDrop)..."
+    if cargo build --release --locked --manifest-path "$REPO_ROOT/tools/airdropd/Cargo.toml"; then
+        install -Dm755 "$REPO_ROOT/tools/airdropd/target/release/airdropd" ~/.local/bin/airdropd
+    else
+        warn "airdropd did not build - AirDrop stays off"
+    fi
+fi
 
 # Default wallpaper + full colour pipeline (scheme + hellwal + templates)
 info "Generating the initial colour scheme..."

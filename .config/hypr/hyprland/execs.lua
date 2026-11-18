@@ -30,7 +30,8 @@ hl.on("hyprland.start", function()
             .. " GDK_SCALE LIBVA_DRIVER_NAME __GLX_VENDOR_LIBRARY_NAME ELECTRON_OZONE_PLATFORM_HINT NVD_BACKEND"
             .. " QT_QPA_PLATFORMTHEME QSG_RENDER_LOOP QT_IM_MODULE XMODIFIERS"
             .. " XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME"
-            .. " && systemctl --user restart desktop-shell.service hypridle.service joystick-idle-watch.service")
+            .. " && systemctl --user restart desktop-shell.service hypridle.service joystick-idle-watch.service"
+            .. ' && { [ ! -x "$HOME/.local/bin/airdropd" ] || systemctl --user restart airdropd.service; }')
         hl.exec_cmd("hyprlock")
     end
 

@@ -1,0 +1,8 @@
+# Seeded once by install.sh; tune it per machine.
+# Without a station owly takes the first Wi-Fi card, the one carrying the
+# internet; naming the AirDrop card keeps owly off every other card.
+station = "wlairdrop0"
+country = "TW"
+# A Taiwan iPhone runs AWDL on 149 and 6, never 44, and on 6 it carries no
+# data while it's on a 5 GHz access point.
+channels = [149]
