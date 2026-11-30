@@ -1,16 +1,13 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
-import Quickshell.Widgets
 import "../../config"
 import "../../ui"
 import "../../services"
 import Quickshell.Hyprland
 import "../../components"
 
-// Live miniature of one window, placed over the grid at its scaled on-screen
-// position. It is its own drag source: pull it onto another cell (or an
+// One window as a tile (block + app icon), placed over the grid at its scaled
+// on-screen position. It is its own drag source: pull it onto another cell (or an
 // activity chip) to move the window; afterwards the position bindings come
 // back and it glides to wherever Hyprland put it.
 Item {
@@ -18,7 +15,7 @@ Item {
 
     required property var modelData   // HyprlandToplevel
     required property int index
-    required property var overview    // OverviewWindow
+    required property var overview    // OverviewBody
 
     readonly property var ipc: modelData.lastIpcObject
     readonly property string address: ipc?.address ?? ("0x" + modelData.address)
@@ -35,9 +32,6 @@ Item {
     readonly property real initY: (cell ? (cell.y - 1) * (overview.cellH + overview.gap) : 0) + Math.max(0, Math.min(Math.round(relY * scale), overview.cellH - targetH))
     readonly property bool dragging: overview.dragWin === root
     readonly property bool atInit: x === initX && y === initY
-    readonly property bool compact: Math.min(targetW, targetH) < Config.fontSize * 4
-    readonly property var entry: DesktopEntries.heuristicLookup(cls)
-    readonly property string icon: Quickshell.iconPath(entry?.icon ?? cls, "application-x-executable")
 
     x: initX
     y: initY
@@ -96,44 +90,18 @@ Item {
         onTriggered: root.settle()
     }
 
+    AppTile {
+        anchors.fill: parent
+        appClass: root.cls
+        active: root.modelData.activated
+        iconMax: 64
+    }
+    // pressed / hovered / dragged, over the tile
     Rectangle {
         anchors.fill: parent
-        color: input.pressed && !root.dragging ? Tokens.alpha(Tokens.accent, 0.2) : hover.hovered || root.dragging ? Tokens.alpha(Tokens.fg, 0.08) : "transparent"
-        border.width: hover.hovered || root.dragging ? 2 : 1
-        border.color: hover.hovered || root.dragging ? Tokens.fg : Tokens.line3
-        clip: true
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Config.animDurationFast
-            }
-        }
-
-        ScreencopyView {
-            id: capture
-
-            anchors.fill: parent
-            anchors.margins: 1
-            captureSource: root.overview.active ? root.modelData.wayland : null
-            live: root.overview.active
-            paintCursor: false
-        }
-
-        // a whisper of blur takes the aliasing out of the shrunk capture
-        MultiEffect {
-            anchors.fill: capture
-            source: capture
-            blurEnabled: true
-            blurMax: 1
-            blur: 1
-        }
-
-        IconImage {
-            anchors.centerIn: parent
-            implicitSize: Math.round(Math.min(root.targetW, root.targetH) * (root.compact ? 0.45 : 0.25))
-            source: root.icon
-            asynchronous: true
-        }
+        color: input.pressed && !root.dragging ? Tokens.alpha(Tokens.accent, 0.25) : "transparent"
+        border.width: hover.hovered || root.dragging ? 2 : 0
+        border.color: Tokens.fg
     }
 
     HoverHandler {

@@ -32,6 +32,11 @@ export HYPRLAND_INSTANCE_SIGNATURE="$sig"
 export XDG_CONFIG_HOME="$REPO_ROOT/.config"
 export XDG_STATE_HOME="/tmp/$USER-$NAME-state"
 export XDG_CACHE_HOME="/tmp/$USER-$NAME-cache"
+export XDG_DATA_HOME="/tmp/$USER-$NAME-data"   # scheme writes GTK themes here
+# keep the scheme tool off the real session: no gsettings, no OSC colours
+# pushed into the user's terminals (services/LabScheme.qml reads the marker)
+export SCHEME_NO_GSETTINGS=1
+export DOTFILES_NESTED=1
 export PATH="$REPO_ROOT/.local/bin:$PATH"
 
 if [[ $# -eq 0 ]]; then

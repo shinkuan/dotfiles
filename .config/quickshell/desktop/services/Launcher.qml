@@ -16,16 +16,11 @@ Singleton {
     property string mode: "apps"
     property string term: ""
     property list<var> results: []
-    readonly property int columns: mode === "wallpaper" ? 4 : 1   // grid modes
     property string calcResult: ""
     property list<var> clips: []
-    property list<var> wallpapers: []
-    property list<var> schemes: []
     property list<var> emojis: []   // [{ char, name }]
     property bool hasApp2unit: false
-    readonly property list<string> variants: ["tonalspot", "vibrant", "expressive", "fidelity", "fruitsalad", "monochrome", "neutral", "rainbow", "content"]
     readonly property string cacheDir: `${Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache"}/desktop-shell/clip`
-    readonly property string wallpaperDir: `${Quickshell.env("HOME")}/Pictures/Wallpapers`
     readonly property list<var> actions: Config.launcher.actions.filter(a => a.enabled !== false && (!a.dangerous || Config.launcher.showDangerous))
     readonly property string stateDir: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/desktop-shell`
     property var usage: ({})
@@ -35,8 +30,6 @@ Singleton {
         selected = 0;
         open = true;
         clipList.running = true;
-        wallList.running = true;
-        schemeList.running = true;
         compute();
     }
 
@@ -96,7 +89,7 @@ Singleton {
         const p = Config.launcher;
         if (q.startsWith(p.actionPrefix)) {
             const rest = q.slice(p.actionPrefix.length);
-            const sub = rest.match(/^(scheme|variant|wallpaper|style|hdr)\s*(.*)$/);
+            const sub = rest.match(/^(mode|accent|type|hdr)\s*(.*)$/);
             if (sub) {
                 mode = sub[1];
                 term = sub[2].trim().toLowerCase();
@@ -141,20 +134,17 @@ Singleton {
         case "clip":
             out = clipRows(term);
             break;
-        case "scheme":
-            out = schemeRows(term);
+        case "mode":
+            out = modeRows(term);
             break;
-        case "variant":
-            out = variantRows(term);
+        case "accent":
+            out = accentRows(term);
             break;
-        case "wallpaper":
-            out = wallpaperRows(term);
+        case "type":
+            out = typeRows(term);
             break;
         case "emoji":
             out = emojiRows(term);
-            break;
-        case "style":
-            out = styleRows(term);
             break;
         case "hdr":
             out = hdrRows(term);
@@ -218,8 +208,12 @@ Singleton {
 
     function runAction(a): bool {
         const cmd = a.command ?? [];
-        if (cmd[0] === "@scheme" || cmd[0] === "@variant" || cmd[0] === "@wallpaper" || cmd[0] === "@style" || cmd[0] === "@hdr") {
+        if (cmd[0] === "@mode" || cmd[0] === "@accent" || cmd[0] === "@type" || cmd[0] === "@hdr") {
             query = Config.launcher.actionPrefix + cmd[0].slice(1) + " ";
+            return true;
+        }
+        if (cmd[0] === "@settings") {
+            Requests.deck("settings");
             return true;
         }
         if (cmd[0] === "@config") {
@@ -284,66 +278,32 @@ Singleton {
         compute();
     }
 
-    function schemeRows(q: string): list<var> {
-        const flat = [];
-        for (const s of schemes)
-            for (const f of s.flavours)
-                flat.push({ name: s.name, flavour: f });
-        const list = q === "" ? flat : ranked(flat, x => Math.max(score(q, x.name), score(q, x.flavour) * 0.8, score(q, x.name + " " + x.flavour)));
-        return list.map(x => ({
-            kind: "scheme",
-            title: x.name,
-            subtitle: x.flavour,
-            icon: "palette",
-            hint: "",
+    // the look, as Settings › Appearance sets it; the current one is ticked
+    function lookRows(q: string, key: string, list: list<var>, icon: string): list<var> {
+        const items = q === "" ? list : ranked(list, x => Math.max(score(q, x[0]), score(q, x[1]) * 0.7));
+        return items.map(x => ({
+            kind: key,
+            title: x[0],
+            subtitle: x[1],
+            icon: Config.appearance[key] === x[0] ? "check_circle" : icon,
+            hint: Config.appearance[key] === x[0] ? "current" : "",
             run: () => {
-                Quickshell.execDetached(["scheme", "set", "--name", x.name, "--flavour", x.flavour]);
-            }
-        }));
-    }
-
-    function variantRows(q: string): list<var> {
-        const list = q === "" ? variants : ranked(variants, v => score(q, v));
-        return list.map(v => ({
-            kind: "variant",
-            title: v,
-            subtitle: "Scheme variant",
-            icon: "colors",
-            hint: "",
-            run: () => {
-                Quickshell.execDetached(["scheme", "set", "--variant", v]);
-            }
-        }));
-    }
-
-    function wallpaperRows(q: string): list<var> {
-        const list = q === "" ? wallpapers : ranked(wallpapers, w => score(q, w.name));
-        return list.map(w => ({
-            kind: "wallpaper",
-            title: w.name,
-            subtitle: "",
-            thumb: w.path,
-            hint: "",
-            run: () => {
-                Quickshell.execDetached(["wallpaper", "-f", w.path]);
-            }
-        }));
-    }
-
-    function styleRows(q: string): list<var> {
-        const names = { rim: "Rim — lacquer with a lit edge", ledger: "Ledger — ruled, monospaced", capsule: "Capsule — floating dock, pill rows", signal: "Signal — HUD brackets, segmented meters", poster: "Poster — solid blocks, heavy rules", classic: "Classic" };
-        const list = q === "" ? Config.styles : ranked(Config.styles, s => Math.max(score(q, s), score(q, names[s]) * 0.7));
-        return list.map(s => ({
-            kind: "style",
-            title: s,
-            subtitle: names[s] ?? "",
-            icon: Config.appearance.style === s ? "check_circle" : "style",
-            hint: Config.appearance.style === s ? "current" : "",
-            run: () => {
-                Config.setStyle(s);
+                Config.setAppearance(key, x[0], list.map(y => y[0]));
                 return true;
             }
         }));
+    }
+
+    function modeRows(q: string): list<var> {
+        return lookRows(q, "mode", [["paper", "Light · 紙"], ["ink", "Dark · 墨"]], "contrast");
+    }
+
+    function accentRows(q: string): list<var> {
+        return lookRows(q, "accent", Object.keys(Tokens.accents).map(k => [k, String(Tokens.accents[k]).toUpperCase()]), "palette");
+    }
+
+    function typeRows(q: string): list<var> {
+        return lookRows(q, "type", [["geometric", "Montserrat + JetBrains Mono"], ["industrial", "IBM Plex Sans Condensed + Plex Mono"], ["technical", "Chakra Petch + JetBrains Mono"]], "font_download");
     }
 
     // the focused monitor first: that is the one the launcher is on
@@ -468,38 +428,6 @@ Singleton {
                 }
                 root.clips = out;
                 if (root.mode === "clip")
-                    root.compute();
-            }
-        }
-    }
-
-    Process {
-        id: wallList
-
-        command: ["sh", "-c", `find "${root.wallpaperDir}" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) | sort`]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.wallpapers = text.split("\n").filter(l => l).map(p => ({ path: p, name: p.slice(p.lastIndexOf("/") + 1) }));
-                if (root.mode === "wallpaper")
-                    root.compute();
-            }
-        }
-    }
-
-    Process {
-        id: schemeList
-
-        command: ["scheme", "list"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = [];
-                for (const line of text.split("\n")) {
-                    const m = line.match(/^(\S+): flavours \[([^\]]*)\]/);
-                    if (m)
-                        out.push({ name: m[1], flavours: m[2].split(",").map(s => s.trim()).filter(s => s) });
-                }
-                root.schemes = out;
-                if (root.mode === "scheme")
                     root.compute();
             }
         }

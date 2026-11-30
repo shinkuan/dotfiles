@@ -74,8 +74,14 @@ set_wallpaper() {
     # palette + all consumer templates (hypr scheme conf included)
     scheme sync
 
-    # terminal palette
-    case "$(terminal_source)" in
+    # terminal palette; the lab scheme renders its own (the shell's look, not
+    # the wallpaper's), so only push it to the open terminals
+    local src
+    src="$(terminal_source)"
+    if [[ "$(scheme get --json 2>/dev/null)" == *'"name": "lab"'* ]]; then
+        src=m3
+    fi
+    case "$src" in
         hellwal)
             if command -v hellwal >/dev/null; then
                 mkdir -p "$SCHEME_CACHE"

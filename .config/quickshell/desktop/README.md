@@ -37,7 +37,9 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
   its own invisible surface), `GameMode` (flag file read by
   `hypr/hyprland/gamemode.lua`; also holds back notification popups),
   `Notifs`, `Launcher`, `Picker`, `Overview` (also the grid geometry the
-  deck aims at), `Players` (Mpris), `Lyrics` (LRCLIB synced lyrics for the
+  deck aims at), `LabScheme` (runs `scheme set --name lab` when paper/ink or
+  the accent changes, so terminals, GTK/Qt apps and Hyprland's borders
+  follow; borders are set live with `hyprctl eval`), `Players` (Mpris), `Lyrics` (LRCLIB synced lyrics for the
   active player, cached per track; created on first use), `Sys` (host,
   kernel, uptime), `Polkit`, `Requests` (global shortcuts + IPC), `Hdr`
   (per-monitor HDR state from Hyprland's monitor list; the switch is
@@ -71,8 +73,12 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
   stations (`Dashboard`, `Settings` with its pages in `settings/`, `Player`)
   sit behind `Loader`s that are active only while shown, so their scans and
   timers stop with them. Shift+arrows move between views, Esc steps back.
-  For `overview` the card flies into its cell (`Overview.cellRect`) and the
-  overview window takes over.
+  For `overview` the card flies into its cell (`Overview.cellRect`) and
+  fades out over the overview itself (`modules/overview/OverviewBody`,
+  hosted right in the deck, so there is no window hand-over); leaving it
+  flies the selected cell back. Windows are drawn as tiles (`ui/AppTile`:
+  a block at the window's real place and size with its app icon), on the
+  card and in the overview alike.
 - `modules/hud/` — KGrid map / activity band on a workspace switch.
 - `modules/lock/` — session lock (`WlSessionLock`): grim captures each
   output, doors close over them, PAM (`lock.pam`) checks the key; a runtime
@@ -140,7 +146,7 @@ CalDAV url and username); `config.example.json` is the tracked default and
 | `osd.hideDelay`, `kgrid.osd`, `kgrid.hideDelay` | OSD timings; KGrid overlay on/off |
 | `notifications.timeout`, `criticalTimeout`, `maxHistory`, `width`, `position` | popup timeouts (0 = never), history size, popup width, corner (`top-right` … `bottom-left`). Every card has a copy button that puts summary and body (markup stripped) on the clipboard. In frame style the stack is a panel welded to the side band and the cards slide out from under it |
 | `idle.inhibitWhenAudio`, `idle.joystickHold` | inhibit while audio plays; seconds to hold after controller input |
-| `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@scheme` / `@variant` / `@wallpaper` / `@style` / `@hdr` / `@config` are built-in commands; `@hdr` (or typing `>hdr`) lists the HDR-capable monitors, focused one first, and Enter toggles one) |
+| `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@mode` / `@accent` / `@type` (the look, as on the APPEARANCE page) / `@hdr` / `@settings` (the settings station) / `@config` (config.json) are built-in commands; `@hdr` (or typing `>hdr`) lists the HDR-capable monitors, focused one first, and Enter toggles one) |
 | `lock.pam`, `lock.pamDir` | PAM service the lock authenticates against (default `login`) and the directory it is read from (empty = `/etc/pam.d`; nested tests point it at a `pam_permit` copy) |
 | `player.lyrics` | synced lyrics in the player station (default `true`). The lookup sends the track's title, artist, album and length to `lrclib.net` |
 | `screenshot.directory` | relative to `$HOME` |

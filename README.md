@@ -91,7 +91,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 - **通知**:自帶 notification daemon;popup 可中鍵 / 右滑關閉、支援 action 與 inline reply;
   歷史持久化在 `$XDG_STATE_HOME/desktop-shell/`;勿擾模式。
 - **Deck**(`Super` 單擊 / `Super+Space`):桌面往後拉成桌上的一張即時卡片,四周是 activity 地圖、
-  系統狀態、快速設定、launcher 書架與正在播放。直接打字就是搜尋:app、`>` 動作(定義在 `config.json`)、
+  系統狀態、快速設定、launcher 書架與正在播放。直接打字就是搜尋:app、`>` 動作(定義在 `config.json`;`>mode` / `>accent` / `>type` 切換外觀)、
   `=` 計算(qalc)、`;` 剪貼簿歷史(cliphist)、`:` emoji;數學式子直接輸入也會算。
   `Shift+←` Dashboard、`Shift+→` 設定、`Shift+↓` 播放器、`Shift+↑` 卡片飛進 Overview;
   Esc 一層層退回(站點 → deck → 桌面),點卡片直接回桌面。站點只在顯示時載入,關掉就不再輪詢。
@@ -123,7 +123,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 設定檔:`.config/quickshell/desktop/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。
 `appearance.style` 預設 `lab`;`appearance.mode` / `accent` / `type` 也可用 `qs -c desktop ipc call theme mode ink` 之類切換
 (由 shell 回寫 config.json,只保留它認得的鍵)。舊的風格值(`frame`、`rim`、`ledger`…)仍可設,但只影響沿用
-`Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`,不用 `scheme` 產生的 `colours.json`;那條管線仍供 GTK / Qt / 終端機使用。
+`Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`;換紙 / 墨或重點色時,shell 會跑 `scheme set --name lab`,讓終端機、GTK(Nautilus 等)、Qt 與 Hyprland 視窗邊框跟著換(Hyprland 不用圓角,邊框用紙 / 墨的前景色)。
 
 ### 常用快捷鍵
 

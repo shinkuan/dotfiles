@@ -48,35 +48,27 @@
         "actions": [
             {
                 "command": [
-                    "@scheme"
+                    "@mode"
                 ],
-                "description": "Change the colour scheme",
+                "description": "Paper or ink",
+                "icon": "contrast",
+                "name": "Mode"
+            },
+            {
+                "command": [
+                    "@accent"
+                ],
+                "description": "Accent colour",
                 "icon": "palette",
-                "name": "Scheme"
+                "name": "Accent"
             },
             {
                 "command": [
-                    "@variant"
+                    "@type"
                 ],
-                "description": "Change the scheme variant",
-                "icon": "colors",
-                "name": "Variant"
-            },
-            {
-                "command": [
-                    "@wallpaper"
-                ],
-                "description": "Pick a wallpaper",
-                "icon": "image",
-                "name": "Wallpaper"
-            },
-            {
-                "command": [
-                    "@style"
-                ],
-                "description": "Switch the shell's visual direction",
-                "icon": "style",
-                "name": "Style"
+                "description": "Type preset",
+                "icon": "font_download",
+                "name": "Type"
             },
             {
                 "command": [
@@ -85,37 +77,6 @@
                 "description": "Toggle HDR on a monitor",
                 "icon": "hdr_on",
                 "name": "HDR"
-            },
-            {
-                "command": [
-                    "wallpaper",
-                    "-r"
-                ],
-                "description": "Switch to a random wallpaper",
-                "icon": "casino",
-                "name": "Random wallpaper"
-            },
-            {
-                "command": [
-                    "scheme",
-                    "set",
-                    "--mode",
-                    "light"
-                ],
-                "description": "Switch the scheme to light mode",
-                "icon": "light_mode",
-                "name": "Light"
-            },
-            {
-                "command": [
-                    "scheme",
-                    "set",
-                    "--mode",
-                    "dark"
-                ],
-                "description": "Switch the scheme to dark mode",
-                "icon": "dark_mode",
-                "name": "Dark"
             },
             {
                 "command": [
@@ -129,17 +90,29 @@
             },
             {
                 "command": [
-                    "@config"
+                    "@settings"
                 ],
-                "description": "Open the shell config",
+                "description": "Open the settings station",
                 "icon": "settings",
                 "name": "Settings"
             },
             {
                 "command": [
-                    "sh",
+                    "@config"
+                ],
+                "description": "Open config.json",
+                "icon": "data_object",
+                "name": "Config file"
+            },
+            {
+                "command": [
+                    "qs",
                     "-c",
-                    "pidof hyprlock || hyprlock"
+                    "desktop",
+                    "ipc",
+                    "call",
+                    "lock",
+                    "lock"
                 ],
                 "description": "Lock the session",
                 "icon": "lock",

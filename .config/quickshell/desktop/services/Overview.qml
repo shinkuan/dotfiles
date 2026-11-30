@@ -36,13 +36,19 @@ Singleton {
         return { x: g.x0 + (cx - 1) * (g.cellW + g.gap), y: g.y0 + (cy - 1) * (g.cellH + g.gap), w: g.cellW, h: g.cellH };
     }
 
-    function show(): void {
+    // selection on the current cell, remembered as the way back; the deck
+    // calls this for its own overview without opening the window
+    function begin(): void {
         const c = KGrid.current;
         activity = c?.activity ?? (KGrid.activities[0]?.id ?? "main");
         selX = c?.x ?? 1;
         selY = c?.y ?? 1;
         origin = c ? { activity: c.activity, x: c.x, y: c.y } : null;
         refresh();
+    }
+
+    function show(): void {
+        begin();
         open = true;
     }
 
@@ -100,11 +106,16 @@ Singleton {
         hide();
     }
 
-    function cancel(): void {
+    // back to the cell the overview was opened on
+    function revert(): void {
         const o = origin;
         const c = KGrid.current;
         if (o && (!c || c.activity !== o.activity || c.x !== o.x || c.y !== o.y))
             KGrid.switchTo(o.activity, o.x, o.y);
+    }
+
+    function cancel(): void {
+        revert();
         hide();
     }
 

@@ -20,11 +20,13 @@ hl.config({
         gaps_workspaces = 20,
         border_size     = 2,
         col = {
-            active_border = {
+            -- the lab scheme names its border colours (the focused window in the
+            -- paper / ink foreground); a Material scheme keeps the gradient
+            active_border = C.border and rgba(C.border, "ff") or {
                 colors = { rgba(C.primary, "ff"), rgba(C.secondary, "ff") },
                 angle  = 45,
             },
-            inactive_border = rgba(C.onPrimary, "ff"),
+            inactive_border = rgba(C.borderInactive or C.onPrimary, "ff"),
         },
         resize_on_border = false,
         allow_tearing    = false,
@@ -32,7 +34,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 0,   -- right angles, as the shell draws them
         rounding_power = 2,
 
         active_opacity   = 1.0,

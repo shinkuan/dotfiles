@@ -25,8 +25,17 @@ renders every consumer template:
 
 Usage: `scheme set [--name N] [--flavour F] [--mode dark|light]
 [--variant V] [--random]`, `scheme sync`, `scheme get`, `scheme list`.
-Defaults: `dynamic / default / dark / content`. The desktop shell's launcher
-(`>scheme`, `>variant`) calls these.
+Defaults: `dynamic / default / dark / content`.
+
+**`lab`** is the desktop shell's own look rather than a Material palette:
+`scheme set --name lab --flavour <lime|cyan|magenta|amber|violet> --mode
+dark|light` writes the paper (light) / ink (dark) surfaces, the accent and a
+lab terminal palette — the same values as the shell's `config/Tokens.qml` —
+into every consumer, plus `border` / `borderInactive` for Hyprland and
+square corners for GTK. It always renders the terminal itself (the
+`terminal.source` switch below does not apply, and `wallpaper` skips hellwal
+while it is active). The shell's `services/LabScheme.qml` calls it whenever
+paper/ink or the accent changes.
 
 The terminal palette source is a switch in
 `$XDG_CONFIG_HOME/scheme/config.json` (`{"terminal": {"source": ...}}`):
@@ -48,7 +57,7 @@ Wallpaper switcher + theming pipeline: records
 `scheme sync`, generates the terminal palette (hellwal by default), reloads
 Hyprland, and notifies the desktop shell (which also watches `path.txt`).
 `wallpaper -f <image>`, `wallpaper -r [dir]` (random), `wallpaper -g`
-(print current). The launcher's `>wallpaper` picker calls `wallpaper -f`.
+(print current).
 
 Note: hellwal is invoked here on purpose — nothing else regenerates
 terminal colours, and without this call they silently stop following the

@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import "../../config"
 import "../../services"
 import "../../ui"
+import "../overview"
 
 // The deck: opening the launcher pulls the desktop back into a live card
 // and lays the table around it — the grid above, the system to the left,
@@ -19,23 +20,31 @@ PanelWindow {
     readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
     property string view: ""     // "" closed | deck | dashboard | settings | player | overview
     property bool up: false
-    property bool ready: false   // the composite has frames and may cover the desktop
+    property bool ready: false   // the overlay is mapped and may cover the desktop
+    property bool arrived: false // the camera is far enough along for the next view to come in
+    property real deskOp: 1      // the card fades out once it sits in its overview cell
+    // the whole overlay: in over the real desktop as the card starts to move,
+    // out again just before it is full size, so tiles and windows cross-fade
+    property real veil: 0
+
+    Behavior on veil { NumberAnimation { duration: Tokens.ms(130) } }
     // the desktop picture: 1 at rest, smaller as the camera pulls back
     property real deskX: 0
     property real deskY: 0
     property real deskS: 1
     // how far each view is in; regions and stations slide on these
-    property real kDeck: view === "deck" && ready ? 1 : 0
-    property real kDash: view === "dashboard" && ready ? 1 : 0
-    property real kSet: view === "settings" && ready ? 1 : 0
-    property real kPlay: view === "player" && ready ? 1 : 0
-    property real kOv: view === "overview" && ready ? 1 : 0
+    property real kDeck: view === "deck" && ready && arrived ? 1 : 0
+    property real kDash: view === "dashboard" && ready && arrived ? 1 : 0
+    property real kSet: view === "settings" && ready && arrived ? 1 : 0
+    property real kPlay: view === "player" && ready && arrived ? 1 : 0
+    property real kOv: view === "overview" && ready && arrived ? 1 : 0
 
-    Behavior on kDeck { NumberAnimation { duration: Tokens.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
-    Behavior on kDash { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
-    Behavior on kSet { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
-    Behavior on kPlay { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
-    Behavior on kOv { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kDeck { NumberAnimation { duration: Tokens.ms(320); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kDash { NumberAnimation { duration: Tokens.ms(320); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kSet { NumberAnimation { duration: Tokens.ms(320); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kPlay { NumberAnimation { duration: Tokens.ms(320); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kOv { NumberAnimation { duration: Tokens.ms(320); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on deskOp { NumberAnimation { duration: Tokens.ms(220); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
 
     // where the card sits in the deck: a quarter in from the sides, a sixth from the top
     readonly property real cardX: Math.round(width / 4)
@@ -47,7 +56,7 @@ PanelWindow {
     readonly property real thumbW: Math.round(width * thumbS)
     readonly property real thumbH: Math.round(height * thumbS)
 
-    readonly property var station: view === "dashboard" ? dashL.item : view === "settings" ? setL.item : view === "player" ? playL.item : null
+    readonly property var station: view === "dashboard" ? dashL.item : view === "settings" ? setL.item : view === "player" ? playL.item : view === "overview" ? ovL.item : null
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
@@ -64,14 +73,20 @@ PanelWindow {
         case "player":
             return [width - 48 - thumbW, 48, thumbS];
         case "overview": {
-            const r = cell ? Overview.cellRect(width, height, cell.x, cell.y) : null;
-            return r ? [r.x, r.y, r.w / width] : [cardX, cardY, cardW / width];
+            // the selected cell, which is also the workspace on screen
+            const r = Overview.cellRect(width, height, Overview.selX, Overview.selY);
+            return [r.x, r.y, r.w / width];
         }
         }
         return [0, 0, 1];
     }
 
     function aim(v: string, ms: int, curve): void {
+        arrived = false;
+        if (v !== "") {
+            arrive.interval = Math.round(Tokens.ms(ms) * 0.55);
+            arrive.restart();
+        }
         const r = rectFor(v);
         camX.to = r[0];
         camY.to = r[1];
@@ -85,25 +100,42 @@ PanelWindow {
         if (v === view)
             return;
         const was = view;
+        if (v === "overview")
+            Overview.begin();
+        if (was === "overview") {
+            // the card comes back from the cell that is selected now, which
+            // may not be the one it flew into
+            const r = rectFor("overview");
+            cam.stop();
+            deskX = r[0];
+            deskY = r[1];
+            deskS = r[2];
+            deskOp = 1;
+        }
         view = v;
         if (v === "deck" && !Launcher.open)
             Launcher.show();
         if (v === "" && Launcher.open)
             Launcher.hide();
+        unveil.stop();
         if (was === "") {
             cam.stop();
             Hyprland.refreshToplevels();
             deskX = 0;
             deskY = 0;
             deskS = 1;
+            deskOp = 1;
             up = true;
             desk.live = true;
             settle.restart();
         } else if (v === "") {
             settle.stop();
-            aim("", 440, Tokens.ease);
+            arrive.stop();
+            aim("", 400, Tokens.ease);
+            unveil.interval = Math.round(Tokens.ms(400) * 0.6);
+            unveil.restart();
         } else {
-            aim(v, 560, Tokens.ease);
+            aim(v, 500, Tokens.ease);
         }
     }
 
@@ -130,12 +162,24 @@ PanelWindow {
         }
 
         function onDashboard(action: string): void {
+            if (Overview.open)
+                return;
             if (!root.focused && root.view === "")
                 return;
             if (action === "close" || (action === "toggle" && root.view === "dashboard"))
                 root.go("");
             else
                 root.go("dashboard");
+        }
+    }
+
+    // SUPER+Tab while the deck is up: the overview window takes over
+    Connections {
+        target: Overview
+
+        function onOpenChanged(): void {
+            if (Overview.open && root.view !== "")
+                root.go("");
         }
     }
 
@@ -153,15 +197,29 @@ PanelWindow {
         right: true
     }
 
-    // the captures need a frame before the composite can replace the desktop
+    // one frame for the overlay to map before it stands in for the desktop
     Timer {
         id: settle
 
-        interval: 90
+        interval: 40
         onTriggered: {
             root.ready = true;
-            root.aim(root.view, 560, Tokens.ease);
+            root.veil = 1;
+            root.aim(root.view, 460, Tokens.ease);
         }
+    }
+
+    Timer {
+        id: unveil
+
+        onTriggered: root.veil = 0
+    }
+
+    // the next view's parts come in once the card has mostly cleared their place
+    Timer {
+        id: arrive
+
+        onTriggered: root.arrived = true
     }
 
     ParallelAnimation {
@@ -192,26 +250,11 @@ PanelWindow {
             if (root.view === "") {
                 root.up = false;
                 root.ready = false;
+                root.arrived = false;
                 desk.live = false;
             } else if (root.view === "overview") {
-                Overview.show();
-                handoff.restart();
+                root.deskOp = 0;
             }
-        }
-    }
-
-    // the overview maps over the deck first, then the deck goes without a run back
-    Timer {
-        id: handoff
-
-        interval: 120
-        onTriggered: {
-            root.view = "";
-            if (Launcher.open)
-                Launcher.hide();
-            root.up = false;
-            root.ready = false;
-            desk.live = false;
         }
     }
 
@@ -220,15 +263,17 @@ PanelWindow {
 
         anchors.fill: parent
         focus: true
-        // until the captures have frames the overlay stays clear and the real
-        // desktop shows; from then on the composite stands exactly over it
-        opacity: root.ready ? 1 : 0
+        opacity: root.ready ? root.veil : 0
 
         Keys.onPressed: e => {
             const k = e.key;
             const shift = (e.modifiers & Qt.ShiftModifier) !== 0;
             const arrow = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down" }[k];
             e.accepted = true;
+            if (root.view === "overview") {
+                e.accepted = ovL.item?.key(e) ?? false;
+                return;
+            }
             if (shift && arrow) {
                 const from = { deck: { left: "dashboard", right: "settings", down: "player" }, dashboard: { right: "deck" }, settings: { left: "deck" }, player: { up: "deck" } }[root.view] ?? {};
                 if (root.view === "deck" && arrow === "up") {
@@ -238,8 +283,6 @@ PanelWindow {
                 }
                 return;
             }
-            if (root.view === "overview")
-                return;
             if (k === Qt.Key_Escape) {
                 root.go(root.view === "deck" ? "" : "deck");
                 return;
@@ -266,28 +309,35 @@ PanelWindow {
             anchors.fill: parent
             color: Tokens.sunk
 
-            Repeater {
-                model: Math.ceil(root.width / 160) + 1
+            // the grid stays out of the stations, where it would run through text
+            Item {
+                anchors.fill: parent
+                opacity: 1 - Math.max(root.kDash, root.kSet, root.kPlay)
+                visible: opacity > 0
 
-                Rectangle {
-                    required property int index
+                Repeater {
+                    model: Math.max(0, Math.ceil(root.width / 160) + 1)
 
-                    x: index * 160
-                    width: 1
-                    height: root.height
-                    color: Tokens.line
+                    Rectangle {
+                        required property int index
+
+                        x: index * 160
+                        width: 1
+                        height: root.height
+                        color: Tokens.line
+                    }
                 }
-            }
-            Repeater {
-                model: Math.ceil(root.height / 160) + 1
+                Repeater {
+                    model: Math.max(0, Math.ceil(root.height / 160) + 1)
 
-                Rectangle {
-                    required property int index
+                    Rectangle {
+                        required property int index
 
-                    y: index * 160
-                    width: root.width
-                    height: 1
-                    color: Tokens.line
+                        y: index * 160
+                        width: root.width
+                        height: 1
+                        color: Tokens.line
+                    }
                 }
             }
             Lbl {
@@ -300,22 +350,20 @@ PanelWindow {
             }
         }
 
-        // the overview's cells come up around the card as it flies into its own
-        Repeater {
-            model: root.kOv > 0 ? KGrid.columns * KGrid.rows : 0
+        // the north station: the overview itself, its cells coming up around
+        // the card as it flies into its own
+        Loader {
+            id: ovL
 
-            Rectangle {
-                required property int index
-                readonly property var r: Overview.cellRect(root.width, root.height, index % KGrid.columns + 1, Math.floor(index / KGrid.columns) + 1)
-
-                x: r.x
-                y: r.y
-                width: r.w
-                height: r.h
-                opacity: root.kOv
-                color: Tokens.surface
-                border.width: 1
-                border.color: Tokens.line2
+            anchors.fill: parent
+            active: root.view === "overview" || root.kOv > 0
+            opacity: root.kOv
+            sourceComponent: OverviewBody {
+                monitor: root.monitor
+                backdrop: false
+                active: root.view === "overview" && root.arrived
+                onDone: root.go("")
+                onToDeck: root.go("deck")
             }
         }
 
@@ -327,7 +375,10 @@ PanelWindow {
             transformOrigin: Item.TopLeft
             x: root.deskX
             y: root.deskY
+            z: 50
             scale: root.deskS
+            opacity: root.deskOp
+            visible: opacity > 0
         }
 
         // the frame around the card and a click to go back
@@ -336,7 +387,9 @@ PanelWindow {
             y: root.deskY
             width: root.width * root.deskS
             height: root.height * root.deskS
-            opacity: root.ready && root.view !== "" && root.view !== "overview" && root.deskS < 0.98 ? 1 : 0
+            z: 51
+            opacity: root.ready && root.view !== "" && root.deskS < 0.98 ? root.deskOp : 0
+            visible: opacity > 0
 
             Rectangle {
                 anchors.fill: parent
@@ -349,6 +402,7 @@ PanelWindow {
                 len: 18
             }
             Row {
+                visible: root.view !== "overview"
                 anchors.bottom: parent.top
                 anchors.bottomMargin: 14
                 spacing: 10
@@ -377,6 +431,7 @@ PanelWindow {
                 anchors.top: parent.bottom
                 anchors.topMargin: 14
                 anchors.right: parent.right
+                visible: root.view !== "overview"
                 text: root.view === "deck" ? "CLICK · ESC — RETURN" : "CLICK — RETURN"
             }
             MouseArea {

@@ -12,7 +12,7 @@ Rectangle {
 
     required property int cx
     required property int cy
-    required property var overview   // OverviewWindow
+    required property var overview   // OverviewBody
     readonly property bool current: overview.currentCell && overview.currentCell.activity === Overview.activity && overview.currentCell.x === cx && overview.currentCell.y === cy
     readonly property bool dropTarget: overview.dropCell ? (overview.dropCell.x === cx && overview.dropCell.y === cy) : false
 
@@ -29,7 +29,7 @@ Rectangle {
                 return;
             Overview.selX = root.cx;
             Overview.selY = root.cy;
-            Overview.go();
+            root.overview.keep();
         }
     }
 

@@ -41,25 +41,6 @@ Item {
         color: Tokens.bg
     }
 
-    // light falls from the upper left; two crossed gradients stand in for a radial one
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: Tokens.alpha(Tokens.surface, 0.5) }
-            GradientStop { position: 0.35; color: Tokens.alpha(Tokens.surface, 0.55) }
-            GradientStop { position: 1; color: Tokens.alpha(Tokens.surface, 0) }
-        }
-    }
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: Tokens.alpha(Tokens.surface, 0.35) }
-            GradientStop { position: 0.45; color: Tokens.alpha(Tokens.surface, 0.2) }
-            GradientStop { position: 1; color: Tokens.alpha(Tokens.bg, 0) }
-        }
-    }
-
     // crosses every 160 px; the field drifts a fraction of a cell per step
     Item {
         id: field

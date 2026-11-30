@@ -143,6 +143,71 @@ PRESETS = {
     },
 }
 
+# The desktop shell's lab look: paper (light) / ink (dark) and one accent,
+# the same values as the shell's config/Tokens.qml. `scheme set --name lab
+# --flavour <accent> --mode dark|light` renders every consumer from these
+# instead of a Material palette; the shell calls it when its look changes.
+LAB_ACCENTS = {"lime": "b9e432", "cyan": "22d0e2", "magenta": "ff3d81",
+               "amber": "ffb21e", "violet": "9583ff"}
+LAB = {
+    "dark": {
+        "bg": "0c0d0f", "sunk": "08090a", "low": "111215", "surface": "141518",
+        "surface2": "1a1b1f", "high": "222327", "fg": "ebe9e4", "fg2": "bebcb6",
+        "mute": "77756f", "line2": "3a3a3b", "line3": "8a8884",
+        # ANSI: neutral black/white, the accent presets for the hues
+        "terms": ["1a1b1f", "ff5a5f", "b9e432", "ffb21e", "8a94ff", "ff3d81",
+                  "22d0e2", "bebcb6", "55565b", "ff8589", "d2f06e", "ffc85c",
+                  "aab1ff", "ff7aa8", "6fe3ef", "ebe9e4"],
+    },
+    "light": {
+        "bg": "e4e2dd", "sunk": "d9d6d0", "low": "edebe7", "surface": "dedbd5",
+        "surface2": "f5f4f1", "high": "f5f4f1", "fg": "111214", "fg2": "3b3b3e",
+        "mute": "85827c", "line2": "b3b1ad", "line3": "5e5d5b",
+        # light terminals swap black and white (as the M3 anchors do): 0 is
+        # the lightest, 7 / 15 the darkest, so "white" text stays readable
+        "terms": ["d9d6d0", "c2272d", "4e7a00", "9a6300", "3a48c9", "c01558",
+                  "007f8c", "3b3b3e", "85827c", "e0454a", "669c00", "b87a00",
+                  "5563e6", "dd3375", "0098a6", "111214"],
+    },
+}
+
+
+def lab_colours(settings: dict, colours: dict) -> dict[str, str]:
+    """Lay the lab palette over a monochrome Material one, so every role a
+    template reads exists, and the ones that show are the shell's own."""
+    t = LAB[settings["mode"]]
+    accent = LAB_ACCENTS.get(settings["flavour"], LAB_ACCENTS["lime"])
+    light = settings["mode"] == "light"
+    out = {k: hex_of(v) for k, v in colours.items()}
+    out.update({
+        "background": t["bg"], "surface": t["bg"], "surfaceDim": t["sunk"],
+        "surfaceBright": t["surface2"], "surfaceContainerLowest": t["sunk"] if not light else t["surface2"],
+        "surfaceContainerLow": t["low"], "surfaceContainer": t["surface"],
+        "surfaceContainerHigh": t["surface2"], "surfaceContainerHighest": t["high"],
+        "surfaceVariant": t["surface2"],
+        "onBackground": t["fg"], "onSurface": t["fg"], "onSurfaceVariant": t["fg2"],
+        "outline": t["mute"], "outlineVariant": t["line2"],
+        "inverseSurface": t["fg"], "inverseOnSurface": t["bg"],
+        "primary": accent, "onPrimary": "111214",
+        "primaryContainer": accent, "onPrimaryContainer": "111214",
+        "secondary": accent, "onSecondary": "111214",
+        "shadow": "000000", "scrim": "000000",
+        "text": t["fg"], "subtext1": t["fg2"], "subtext0": t["mute"],
+        "base": t["bg"], "mantle": t["sunk"], "crust": t["sunk"],
+        # accent as text on paper needs ink mixed in, as Tokens.accentText does
+        "accentText": hex_of(mix(hct_of(accent), hct_of("111214"), 0.52)) if light else accent,
+        # window borders: the focused one in the ink/paper foreground
+        "border": t["fg"], "borderInactive": t["line2"],
+    })
+    for i, v in enumerate(t["terms"]):
+        out[f"term{i}"] = v
+    for alias, v in zip(ALIAS_NAMES, ["fg2", "fg2", "terms5", "terms4", "terms1",
+                                      "terms9", "terms3", "terms11", "terms2",
+                                      "terms6", "terms14", "terms12", "terms4", "terms12"]):
+        out[alias] = t["terms"][int(v[5:])] if v.startswith("terms") else t[v]
+    return out
+
+
 # ------------------------------------------------------------ colour maths
 
 
@@ -305,9 +370,12 @@ def build_colours(settings: dict) -> dict[str, str]:
     name, flavour = settings["name"], settings["flavour"]
     mode, variant = settings["mode"], settings["variant"]
     is_light = mode == "light"
-    preset = PRESETS.get(name, {}).get(flavour) if name != "dynamic" else None
+    preset = PRESETS.get(name, {}).get(flavour) if name not in ("dynamic", "lab") else None
 
-    if name == "dynamic":
+    if name == "lab":
+        source = hct_of(LAB_ACCENTS.get(flavour, LAB_ACCENTS["lime"]))
+        variant = "monochrome"
+    elif name == "dynamic":
         source = dynamic_source()
     elif preset:
         source = hct_of(preset["source"])
@@ -391,7 +459,10 @@ def build_colours(settings: dict) -> dict[str, str]:
                     lighten(colours[f"{prefix}{i}"], 0.4) if is_light
                     else darken(colours[f"{prefix}{i}"], 0.8))
 
-    out = {cname: hex_of(c) for cname, c in colours.items()}
+    if name == "lab":
+        out = lab_colours(settings, colours)
+    else:
+        out = {cname: hex_of(c) for cname, c in colours.items()}
     out.update(SUCCESS[mode])
     return out
 
@@ -471,8 +542,15 @@ GTK_PAIRS = [
 
 
 def _gtk_block(colours: dict[str, str], indent: str = "") -> str:
-    return "".join(f"{indent}@define-color {gtk_name} #{colours[role]};\n"
+    # accent_color is the accent used as text; the lab palette has its own
+    return "".join(f"{indent}@define-color {gtk_name} "
+                   f"#{colours['accentText' if gtk_name == 'accent_color' and 'accentText' in colours else role]};\n"
                    for gtk_name, role in GTK_PAIRS)
+
+
+# the lab look has no rounded corners, in GTK either
+LAB_GTK_CSS = "* { border-radius: 0; }\n"
+
 
 
 def _theme_dirs() -> list[Path]:
@@ -499,9 +577,10 @@ def render_gtk(settings: dict, colours: dict[str, str]) -> bool:
     other = "light" if settings["mode"] == "dark" else "dark"
     palettes = {settings["mode"]: colours,
                 other: build_colours({**settings, "mode": other})}
+    lab = settings["name"] == "lab"
     css4 = "".join(f"@media (prefers-color-scheme: {mode}) {{\n"
                    f"{_gtk_block(palettes[mode], '  ')}}}\n"
-                   for mode in ("light", "dark"))
+                   for mode in ("light", "dark")) + (LAB_GTK_CSS if lab else "")
     _atomic_write(CONFIG_HOME / "gtk-4.0/gtk.css", css4)
     # a user gtk.css would pin one mode's colours over both themes
     _atomic_write(CONFIG_HOME / "gtk-3.0/gtk.css",
@@ -515,7 +594,7 @@ def render_gtk(settings: dict, colours: dict[str, str]) -> bool:
             continue
         _atomic_write(themes / f"scheme-{mode}/gtk-3.0/gtk.css",
                       f'@import url("{base}/gtk-3.0/gtk.css");\n'
-                      + _gtk_block(palettes[mode]))
+                      + _gtk_block(palettes[mode]) + (LAB_GTK_CSS if lab else ""))
     return ok
 
 
@@ -528,7 +607,8 @@ def render_terminal(settings: dict, colours: dict[str, str]) -> None:
         source = json.loads(CONFIG_JSON.read_text())["terminal"]["source"]
     except (OSError, KeyError, json.JSONDecodeError):
         pass
-    if source != "m3":
+    # the lab look always draws the terminal itself
+    if source != "m3" and settings["name"] != "lab":
         return
 
     foot = ["[colors]",
@@ -590,12 +670,14 @@ def load_settings() -> dict:
 
 
 def scheme_names() -> list[str]:
-    return ["dynamic", *PRESETS]
+    return ["dynamic", "lab", *PRESETS]
 
 
 def flavours_of(name: str) -> list[str]:
     if name == "dynamic":
         return ["default", "hard"]
+    if name == "lab":
+        return list(LAB_ACCENTS)
     return list(PRESETS.get(name, {}))
 
 
@@ -615,6 +697,8 @@ def cmd_set(args) -> None:
                  f"(available: {', '.join(scheme_names())})")
     if settings["flavour"] not in flavours_of(settings["name"]):
         settings["flavour"] = flavours_of(settings["name"])[0]
+    if settings["name"] == "lab":
+        settings["variant"] = "monochrome"
     if settings["variant"] not in VARIANTS:
         sys.exit(f"scheme: unknown variant '{settings['variant']}' "
                  f"(available: {', '.join(VARIANTS)})")

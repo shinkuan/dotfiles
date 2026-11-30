@@ -19,6 +19,16 @@ Item {
     property int start: 0
     readonly property int sel: Launcher.selected - start
     readonly property bool actions: Launcher.mode !== "apps"
+    // the prefix that put the launcher in its mode; shown as the lit symbol, not as text
+    readonly property string prefix: {
+        const p = Config.launcher;
+        const q = Launcher.query;
+        for (const x of [p.actionPrefix, p.calcPrefix, p.clipPrefix, p.emojiPrefix])
+            if (x && q.startsWith(x) && Launcher.mode !== "apps")
+                return x;
+        return "";
+    }
+    readonly property string shown: Launcher.query.slice(prefix.length)
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
@@ -68,17 +78,25 @@ Item {
                 text: root.actions ? Launcher.mode.toUpperCase() : "LAUNCH"
                 accent: root.actions
             }
-            Txt {
+            Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "›"
-                color: Tokens.mute
-                font.family: Tokens.mono
-                font.pixelSize: 28
+                width: 36
+                height: 36
+                color: root.prefix !== "" ? Tokens.accent : "transparent"
+
+                Txt {
+                    anchors.centerIn: parent
+                    text: root.prefix || "›"
+                    color: root.prefix !== "" ? Tokens.accentFg : Tokens.mute
+                    font.family: Tokens.mono
+                    font.weight: root.prefix !== "" ? Font.Bold : Font.Normal
+                    font.pixelSize: 26
+                }
             }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: Launcher.query !== ""
-                text: Launcher.query
+                visible: root.shown !== ""
+                text: root.shown
                 font.family: Tokens.display
                 font.weight: Tokens.bold
                 font.pixelSize: 30
@@ -307,6 +325,23 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Launcher.activate(root.start + card.index)
+                }
+            }
+        }
+
+        // a wheel notch (or a touchpad's worth of travel) moves the selection one card
+        WheelHandler {
+            property real travel: 0
+
+            onWheel: e => {
+                travel += e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+                while (travel >= 120) {
+                    Launcher.move(-1);
+                    travel -= 120;
+                }
+                while (travel <= -120) {
+                    Launcher.move(1);
+                    travel += 120;
                 }
             }
         }

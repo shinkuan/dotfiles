@@ -3,7 +3,10 @@
 Full-screen overlay showing one activity's KGrid cell grid with live window
 previews. `services/Overview.qml` holds the state (open, shown activity,
 selected cell, the cell it was opened on) and the `overview` IPC target;
-`OverviewWindow.qml` is the per-monitor window.
+`OverviewBody.qml` is the overview itself; `OverviewWindow.qml` is the
+per-monitor window that hosts it for SUPER+Tab, and the deck hosts the same
+body as its north station (`done` / `toDeck` tell the host to close or to go
+back to the deck).
 
 The selection is not a preview of where you *could* go — it is the current
 workspace. `show()` puts it on the cell the overview was opened from, every
@@ -21,7 +24,7 @@ mid-drag shows that activity without moving the desktop.
   there, its `DropArea` makes it a drop target while a preview is dragged
   (`overview.dropCell`). Nothing reacts to plain hovering — the pointer only
   clicks and drags.
-- `WindowPreview` is one window, drawn in a layer over the *whole* grid, not
+- `WindowPreview` is one window as a tile (block + app icon, no capture), drawn in a layer over the *whole* grid, not
   inside a cell. Its position comes from bindings on the toplevel's
   `lastIpcObject` (`at` / `size`, relative to the window's own monitor,
   scaled by `previewScale` and clamped into its cell), so a window that moves

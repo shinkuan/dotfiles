@@ -1,3 +1,4 @@
 OverviewWindow 1.0 OverviewWindow.qml
 WorkspaceCell 1.0 WorkspaceCell.qml
 WindowPreview 1.0 WindowPreview.qml
+OverviewBody 1.0 OverviewBody.qml
