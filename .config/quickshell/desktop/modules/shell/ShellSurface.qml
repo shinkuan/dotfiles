@@ -9,6 +9,7 @@ import "../popouts"
 import "../osd"
 import "../notifications"
 import "../dashboard"
+import "../hud"
 
 // Full-screen top layer that never reserves space. Input only lands on the
 // left edge band, the bar and whatever is currently expanded; everything
@@ -250,7 +251,7 @@ PanelWindow {
         suppressed: popouts.shown
     }
 
-    KGridOsd {
+    KGridHud {
         monitor: root.monitor
     }
 
