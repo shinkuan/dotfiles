@@ -96,7 +96,7 @@ Singleton {
         const p = Config.launcher;
         if (q.startsWith(p.actionPrefix)) {
             const rest = q.slice(p.actionPrefix.length);
-            const sub = rest.match(/^(scheme|variant|wallpaper|style)\s*(.*)$/);
+            const sub = rest.match(/^(scheme|variant|wallpaper|style|hdr)\s*(.*)$/);
             if (sub) {
                 mode = sub[1];
                 term = sub[2].trim().toLowerCase();
@@ -155,6 +155,9 @@ Singleton {
             break;
         case "style":
             out = styleRows(term);
+            break;
+        case "hdr":
+            out = hdrRows(term);
             break;
         }
         results = out;
@@ -215,7 +218,7 @@ Singleton {
 
     function runAction(a): bool {
         const cmd = a.command ?? [];
-        if (cmd[0] === "@scheme" || cmd[0] === "@variant" || cmd[0] === "@wallpaper" || cmd[0] === "@style") {
+        if (cmd[0] === "@scheme" || cmd[0] === "@variant" || cmd[0] === "@wallpaper" || cmd[0] === "@style" || cmd[0] === "@hdr") {
             query = Config.launcher.actionPrefix + cmd[0].slice(1) + " ";
             return true;
         }
@@ -339,6 +342,22 @@ Singleton {
             run: () => {
                 Config.setStyle(s);
                 return true;
+            }
+        }));
+    }
+
+    // the focused monitor first: that is the one the launcher is on
+    function hdrRows(q: string): list<var> {
+        const all = [...Hdr.monitors].sort((a, b) => (b.name === Hdr.activeName) - (a.name === Hdr.activeName));
+        const list = q === "" ? all : ranked(all, m => Math.max(score(q, m.name), score(q, m.description) * 0.8, score(q, m.on ? "on hdr" : "off sdr") * 0.6));
+        return list.map(m => ({
+            kind: "hdr",
+            title: m.name,
+            subtitle: `${m.on ? "HDR" : "SDR"} · ${m.description}`,
+            icon: m.on ? "hdr_on" : "hdr_off",
+            hint: m.name === Hdr.activeName ? "active" : "",
+            run: () => {
+                Hdr.toggle(m.name);
             }
         }));
     }

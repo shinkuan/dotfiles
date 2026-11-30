@@ -43,6 +43,8 @@ bind("XF86AudioPrev",  dsp.exec_cmd("qs -c desktop ipc call media previous"),  {
 bind("XF86AudioStop",  dsp.exec_cmd("qs -c desktop ipc call media stop"),      { locked = true })
 bind("ALT + XF86AudioPlay", dsp.global("desktop:audio"))
 
+bind("SUPER + ALT + H", function() HDR.toggle() end)  -- focused monitor; see hdr.lua
+
 -- Reload
 bind("CTRL + SUPER + ALT + R", dsp.exec_cmd("hyprctl reload"), { release = true })
 

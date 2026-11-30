@@ -21,3 +21,4 @@ singleton Summon 1.0 Summon.qml
 singleton Calendar 1.0 Calendar.qml
 singleton GameMode 1.0 GameMode.qml
 singleton AirDrop 1.0 AirDrop.qml
+singleton Hdr 1.0 Hdr.qml

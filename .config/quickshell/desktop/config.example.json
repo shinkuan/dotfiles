@@ -90,6 +90,14 @@
             },
             {
                 "command": [
+                    "@hdr"
+                ],
+                "description": "Toggle HDR on a monitor",
+                "icon": "hdr_on",
+                "name": "HDR"
+            },
+            {
+                "command": [
                     "wallpaper",
                     "-r"
                 ],

@@ -28,7 +28,10 @@ agent and idle inhibitor. Run with `qs -c desktop` (normally via
   its own invisible surface), `GameMode` (flag file read by
   `hypr/hyprland/gamemode.lua`; also holds back notification popups),
   `Notifs`, `Launcher`, `Picker`, `Overview`,
-  `Players` (Mpris), `Polkit`, `Requests` (global shortcuts + IPC).
+  `Players` (Mpris), `Polkit`, `Requests` (global shortcuts + IPC), `Hdr`
+  (per-monitor HDR state from Hyprland's monitor list; the switch is
+  `_G.HDR` in `hypr/hyprland/hdr.lua`, which emits the custom event `hdr`
+  after each change — used by the quick settings tile and `>hdr`).
 - `modules/background/` — wallpaper layer + `DesktopClock`.
 - `modules/frame/` — four 1×1 edge windows whose exclusive zones reserve
   the border ring (and the bar when pinned).
@@ -104,7 +107,7 @@ CalDAV url and username); `config.example.json` is the tracked default and
 | `notifications.timeout`, `criticalTimeout`, `maxHistory`, `width`, `position` | popup timeouts (0 = never), history size, popup width, corner (`top-right` … `bottom-left`). Every card has a copy button that puts summary and body (markup stripped) on the clipboard. In frame style the stack is a panel welded to the side band and the cards slide out from under it |
 | `idle.inhibitWhenAudio`, `idle.joystickHold` | inhibit while audio plays; seconds to hold after controller input |
 | `launcher.position` | `top` (upper third) or `center` (the search field sits on the screen's centre line, results grow below it) |
-| `launcher.maxResults`, `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@scheme` / `@variant` / `@wallpaper` / `@config` are built-in commands) |
+| `launcher.maxResults`, `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@scheme` / `@variant` / `@wallpaper` / `@style` / `@hdr` / `@config` are built-in commands; `@hdr` (or typing `>hdr`) lists the HDR-capable monitors, focused one first, and Enter toggles one) |
 | `screenshot.directory` | relative to `$HOME` |
 | `resources.interval` | background poll interval in ms |
 | `brightness.external`, `brightness.step` | use ddcutil for external displays; key step in percent |

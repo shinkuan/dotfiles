@@ -51,6 +51,8 @@ PanelWindow {
             return "image";
         case "emoji":
             return "mood";
+        case "hdr":
+            return "hdr_on";
         }
         return "search";
     }
@@ -71,6 +73,8 @@ PanelWindow {
             return "Wallpaper";
         case "emoji":
             return "Emoji";
+        case "hdr":
+            return "HDR per monitor";
         }
         return `Search apps  ·  ${Config.launcher.actionPrefix} actions  ·  ${Config.launcher.calcPrefix} calc  ·  ${Config.launcher.clipPrefix} clipboard`;
     }

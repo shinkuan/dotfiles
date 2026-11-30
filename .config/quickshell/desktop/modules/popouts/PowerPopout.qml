@@ -186,6 +186,16 @@ ColumnLayout {
             checked: GameMode.enabled
             onClicked: GameMode.toggle()
         }
+
+        ToggleTile {
+            visible: Hdr.active !== null
+            Layout.columnSpan: 2
+            icon: Hdr.active?.on ? "hdr_on" : "hdr_off"
+            label: "HDR"
+            detail: `${Hdr.activeName} · ${Hdr.active?.on ? "HDR" : "SDR"}`
+            checked: Hdr.active?.on ?? false
+            onClicked: Hdr.toggle(Hdr.activeName)
+        }
     }
 
     ListItem {
