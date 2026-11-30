@@ -239,7 +239,7 @@ PanelWindow {
                             required property var modelData
 
                             text: (modelData.displayName ?? modelData.name ?? String(modelData)).toUpperCase()
-                            on: root.flow.selectedIdentity === modelData
+                            picked: root.flow.selectedIdentity === modelData
                             onClicked: root.flow.selectedIdentity = modelData
                         }
                     }
@@ -357,13 +357,13 @@ PanelWindow {
 
         property string text
         property bool primary: false
-        property bool on: false
+        property bool picked: false
         signal clicked
 
         width: label.implicitWidth + 24
         height: 30
-        color: primary ? (hov.hovered ? Tokens.warnFg : Tokens.warn) : on || hov.hovered ? Tokens.warnFg : "transparent"
-        border.width: primary || on || hov.hovered ? 0 : 1
+        color: primary ? (hov.hovered ? Tokens.warnFg : Tokens.warn) : picked || hov.hovered ? Tokens.warnFg : "transparent"
+        border.width: primary || picked || hov.hovered ? 0 : 1
         border.color: Tokens.alpha(Tokens.warnFg, 0.5)
 
         Lbl {
@@ -371,7 +371,7 @@ PanelWindow {
 
             anchors.centerIn: parent
             text: btn.text
-            color: btn.primary || btn.on || hov.hovered ? "#111214" : Tokens.warnFg
+            color: btn.primary || btn.picked || hov.hovered ? "#111214" : Tokens.warnFg
             font.weight: Font.DemiBold
         }
         HoverHandler {

@@ -15,7 +15,7 @@ import "modules/wall"
 import "modules/frame"
 import "modules/shell"
 import "modules/areapicker"
-import "modules/launcher"
+import "modules/deck"
 import "modules/polkit"
 import "modules/overview"
 import "modules/summon"
@@ -52,7 +52,7 @@ ShellRoot {
                 screen: scope.modelData
             }
 
-            LauncherWindow {
+            Deck {
                 screen: scope.modelData
             }
 
