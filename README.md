@@ -102,7 +102,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
   有線、VPN)、藍牙雷達、外觀、通知、KGrid、電源 / session、系統。改動即時寫回 `config.json`。
 - **播放器站點**:MPRIS(Spotify 等)大封面、進度尺、控制;LRCLIB 同步歌詞,唱到的那行由左往右填色,
   點歌詞跳到那裡。查歌詞會把曲名 / 歌手 / 專輯 / 長度送到 `lrclib.net`,`player.lyrics: false` 關閉。
-- **視窗 / workspace 特效**:開窗 PLOT、關窗 SEAL、切換 workspace BAND,由 hyprimate plugin 執行(`hyprpm add https://github.com/JustinBacher/hyprimate`,**不要** `hyprpm enable`,由 `x-shell-effects` 在登入時確認版本相容後才載入);沒有或不相容時維持 Hyprland 內建動畫並發通知。
+- **視窗特效**:開窗 PLOT、關窗 SEAL,由 hyprimate plugin 執行(切換 workspace 維持 Hyprland 內建滑動)(`hyprpm add https://github.com/JustinBacher/hyprimate`,**不要** `hyprpm enable`,由 `x-shell-effects` 在登入時確認版本相容後才載入);沒有或不相容時維持 Hyprland 內建動畫並發通知。
 - **鎖定畫面**(`Super+L`):Quickshell `WlSessionLock`,先截下各螢幕再關門、PAM(`lock.pam`,預設 `login`)
   驗證;shell 重啟會接回原本的鎖。`qs` 不在時退回 hyprlock。
 - **Overview**(`Super+Tab`,或 deck 裡 `Shift+↑`):deck 的北邊站點,桌面先縮進自己那格再展開格子;目前 activity 的 5×5 格子,視窗畫成色塊 + app icon。換 activity 時一條墨帶掃過格子。選取格從目前
