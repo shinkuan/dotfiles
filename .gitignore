@@ -29,3 +29,6 @@
 
 # airdropd build output
 tools/airdropd/target/
+
+# Wallpapers live in ~/Pictures, not in the repo
+Pictures/

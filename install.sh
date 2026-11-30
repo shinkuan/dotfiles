@@ -481,9 +481,12 @@ fi  # LINK_ONLY
 cd "$REPO_ROOT"
 
 # ---------- Step 7: Files ----------
-info "Copying Pictures to ~/Pictures..."
-mkdir -p ~/Pictures
-cp -rn Pictures/* ~/Pictures/
+# Wallpapers are not tracked; a Pictures/ left in the checkout is still copied
+if [[ -d Pictures ]]; then
+    info "Copying Pictures to ~/Pictures..."
+    mkdir -p ~/Pictures
+    cp -rn Pictures/* ~/Pictures/
+fi
 
 # Symlink .config entries (repo is the live config; edits apply immediately)
 link_config() {
