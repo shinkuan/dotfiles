@@ -18,7 +18,7 @@ Clickable {
     implicitHeight: Theme.ledger ? 38 : 44
     implicitWidth: row.implicitWidth
     radius: active && Theme.activePill ? height / 2 : Theme.radiusItem
-    baseColor: active ? ((Theme.capsule || Theme.poster) ? Theme.activeFill : Theme.ledger ? "transparent" : Colours.alpha(accent, Theme.rim ? 0.11 : Theme.signal ? 0.12 : 0.16)) : "transparent"
+    baseColor: active ? ((Theme.lab || Theme.capsule || Theme.poster) ? Theme.activeFill : Theme.ledger ? "transparent" : Colours.alpha(accent, Theme.rim ? 0.11 : Theme.signal ? 0.12 : 0.16)) : "transparent"
 
     // Rim / Ledger: indicator rule on the left; Ledger: dashed row dividers
     Rectangle {
@@ -71,7 +71,7 @@ Clickable {
                 Layout.fillWidth: true
                 visible: root.subtitle !== ""
                 text: root.subtitle
-                color: root.active && Theme.poster ? Colours.alpha(Theme.activeText, 0.8) : Colours.surfaceVariantText
+                color: root.active && (Theme.lab || Theme.poster) ? Colours.alpha(Theme.activeText, Theme.lab ? 0.65 : 0.8) : Colours.surfaceVariantText
                 font.pixelSize: Config.fontSize - 2
             }
         }

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import "../../config"
+import "../../services"
 import "../../ui"
 import "../wall"
 
@@ -16,11 +17,17 @@ Item {
     required property HyprlandMonitor monitor
     property bool live: false
     property real hair: 2
-    readonly property int workspace: monitor?.activeWorkspace?.id ?? -1
+    readonly property int workspace: onScreen.id
     readonly property list<var> windows: Hyprland.toplevels.values.filter(t => {
         const ipc = t.lastIpcObject;
         return (t.workspace?.id ?? ipc?.workspace?.id) === workspace && ipc?.size && !(ipc?.hidden ?? false);
     })
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     width: screen.width
     height: screen.height

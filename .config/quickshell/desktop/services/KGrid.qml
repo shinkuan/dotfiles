@@ -52,6 +52,18 @@ Singleton {
         Hyprland.dispatch(`(function() KGrid.move_window_to_name("${cellName(activity, x, y)}", "${address}") return hl.dsp.no_op() end)()`);
     }
 
+    // a focus change across monitors leaves the newly focused monitor's
+    // activeWorkspace null in Quickshell (see MonitorWorkspace); a refresh
+    // reads it back from Hyprland
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event): void {
+            if (event.name === "focusedmonv2")
+                Hyprland.refreshMonitors();
+        }
+    }
+
     FileView {
         path: `${Quickshell.env("XDG_RUNTIME_DIR")}/hypr/${Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")}/kgrid.json`
         watchChanges: true

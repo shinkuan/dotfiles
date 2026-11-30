@@ -17,7 +17,7 @@ PanelWindow {
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property bool focused: monitor?.focused ?? false
-    readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
+    readonly property var cell: KGrid.parse(onScreen.name)
     property string view: ""     // "" closed | deck | dashboard | settings | player | overview
     property bool up: false
     property bool ready: false   // the overlay is mapped and may cover the desktop
@@ -57,6 +57,12 @@ PanelWindow {
     readonly property real thumbH: Math.round(height * thumbS)
 
     readonly property var station: view === "dashboard" ? dashL.item : view === "settings" ? setL.item : view === "player" ? playL.item : view === "overview" ? ovL.item : null
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
@@ -113,6 +119,7 @@ PanelWindow {
             deskOp = 1;
         }
         view = v;
+        Overview.open = v === "overview";
         if (v === "deck" && !Launcher.open)
             Launcher.show();
         if (v === "" && Launcher.open)
@@ -162,24 +169,12 @@ PanelWindow {
         }
 
         function onDashboard(action: string): void {
-            if (Overview.open)
-                return;
             if (!root.focused && root.view === "")
                 return;
             if (action === "close" || (action === "toggle" && root.view === "dashboard"))
                 root.go("");
             else
                 root.go("dashboard");
-        }
-    }
-
-    // SUPER+Tab while the deck is up: the overview window takes over
-    Connections {
-        target: Overview
-
-        function onOpenChanged(): void {
-            if (Overview.open && root.view !== "")
-                root.go("");
         }
     }
 
@@ -340,6 +335,14 @@ PanelWindow {
                     }
                 }
             }
+            StationBackdrop {
+                readonly property var names: ({ dashboard: ["DASHBOARD", "W"], settings: ["SETTINGS", "E"], player: ["PLAYER", "S"] })
+
+                anchors.fill: parent
+                k: Math.max(root.kDash, root.kSet, root.kPlay)
+                word: (names[root.view] ?? names[root.kDash > 0 ? "dashboard" : root.kSet > 0 ? "settings" : "player"])[0]
+                code: (names[root.view] ?? ["", "—"])[1]
+            }
             Lbl {
                 anchors.right: parent.right
                 anchors.rightMargin: 24
@@ -418,7 +421,7 @@ PanelWindow {
                 Lbl {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.view === "deck"
-                    text: root.cell ? `${root.cell.activity === "main" ? "MAIN" : root.cell.activity.toUpperCase()} · X-${root.p2(root.cell.x)} Y-${root.p2(root.cell.y)} · WS ${String(root.monitor?.activeWorkspace?.id ?? 0).padStart(3, "0")} · ${root.p2(desk.windows.length)} WIN` : ""
+                    text: root.cell ? `${root.cell.activity === "main" ? "MAIN" : root.cell.activity.toUpperCase()} · X-${root.p2(root.cell.x)} Y-${root.p2(root.cell.y)} · WS ${String(Math.max(0, onScreen.id)).padStart(3, "0")} · ${root.p2(desk.windows.length)} WIN` : ""
                 }
             }
             Lbl {

@@ -11,7 +11,14 @@ ColumnLayout {
     id: root
 
     required property HyprlandMonitor monitor
-    readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
+    readonly property var cell: KGrid.parse(onScreen.name)
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
+
     property string selected: cell?.activity ?? (KGrid.activities[0]?.id ?? "")
     readonly property var occupancy: KGrid.occupancy(selected)
 

@@ -319,9 +319,6 @@ Item {
                     }
                 }
 
-                HoverHandler {
-                    onHoveredChanged: if (hovered) Launcher.selected = root.start + card.index
-                }
                 MouseArea {
                     anchors.fill: parent
                     onClicked: Launcher.activate(root.start + card.index)
@@ -329,20 +326,20 @@ Item {
             }
         }
 
-        // a wheel notch (or a touchpad's worth of travel) moves the selection one card
-        WheelHandler {
-            property real travel: 0
+        // the card under the pointer is selected, but only when the pointer
+        // moves: cards sliding under a still pointer must not steal the
+        // selection back from the keys or the wheel
+        HoverHandler {
+            property point last: Qt.point(-1, -1)
 
-            onWheel: e => {
-                travel += e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
-                while (travel >= 120) {
-                    Launcher.move(-1);
-                    travel -= 120;
-                }
-                while (travel <= -120) {
-                    Launcher.move(1);
-                    travel += 120;
-                }
+            onPointChanged: {
+                const p = point.scenePosition;
+                if (!hovered || (p.x === last.x && p.y === last.y))
+                    return;
+                last = p;
+                const c = cards.childAt(point.position.x, point.position.y);
+                if (c && c.index !== undefined)
+                    Launcher.selected = root.start + c.index;
             }
         }
 
@@ -357,6 +354,27 @@ Item {
             Lbl {
                 anchors.centerIn: parent
                 text: "NO MATCH · 查無結果"
+            }
+        }
+    }
+
+    // a wheel notch (or a touchpad's worth of travel) moves the selection
+    // one card. Over the cards and without buttons: their MouseAreas
+    // would take the wheel first, and this must not take clicks or hover.
+    MouseArea {
+        property real travel: 0
+
+        anchors.fill: cards
+        acceptedButtons: Qt.NoButton
+        onWheel: e => {
+            travel += e.angleDelta.y !== 0 ? e.angleDelta.y : e.angleDelta.x;
+            while (travel >= 120) {
+                Launcher.move(-1);
+                travel -= 120;
+            }
+            while (travel <= -120) {
+                Launcher.move(1);
+                travel += 120;
             }
         }
     }

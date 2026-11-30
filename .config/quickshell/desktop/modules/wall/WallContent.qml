@@ -14,7 +14,7 @@ Item {
     required property ShellScreen screen
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.screen)
     readonly property var ipc: monitor?.lastIpcObject ?? ({})
-    readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
+    readonly property var cell: KGrid.parse(onScreen.name)
     readonly property int actIndex: Math.max(0, KGrid.activities.findIndex(a => a.id === cell?.activity))
     readonly property string actName: cell ? (cell.activity === "main" ? "MAIN" : KGrid.labelFor(cell.activity).toUpperCase()) : "—"
     readonly property string glyph: cell ? (cell.activity === "main" ? "M" : cell.activity.charAt(0).toUpperCase()) : ""
@@ -35,6 +35,12 @@ Item {
     }
 
     Component.onCompleted: Hyprland.refreshMonitors()
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -317,7 +323,7 @@ Item {
             Lbl {
                 anchors.right: parent.right
                 y: 18
-                text: `WS ${String(root.monitor?.activeWorkspace?.id ?? 0).padStart(3, "0")}`
+                text: `WS ${String(Math.max(0, onScreen.id)).padStart(3, "0")}`
             }
         }
     }

@@ -17,7 +17,6 @@ import "modules/shell"
 import "modules/areapicker"
 import "modules/deck"
 import "modules/polkit"
-import "modules/overview"
 import "modules/summon"
 import "modules/lock"
 
@@ -57,10 +56,6 @@ ShellRoot {
             }
 
             PolkitDialog {
-                screen: scope.modelData
-            }
-
-            OverviewWindow {
                 screen: scope.modelData
             }
 

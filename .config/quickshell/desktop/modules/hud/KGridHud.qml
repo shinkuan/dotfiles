@@ -13,7 +13,7 @@ Item {
 
     required property HyprlandMonitor monitor
 
-    readonly property string wsName: monitor?.activeWorkspace?.name ?? ""
+    readonly property string wsName: onScreen.name
     property var cell: null
     property var prev: null
     property var occupancy: ({})
@@ -21,6 +21,12 @@ Item {
     readonly property int cellSize: 32
     readonly property int gap: 9
     readonly property int actIndex: Math.max(0, KGrid.activities.findIndex(a => a.id === cell?.activity))
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
@@ -238,7 +244,7 @@ Item {
             anchors.rightMargin: 18
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 17
-            text: `WS ${String(root.monitor?.activeWorkspace?.id ?? 0).padStart(3, "0")}`
+            text: `WS ${String(Math.max(0, onScreen.id)).padStart(3, "0")}`
         }
     }
 

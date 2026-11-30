@@ -154,21 +154,39 @@ LAB = {
         "bg": "0c0d0f", "sunk": "08090a", "low": "111215", "surface": "141518",
         "surface2": "1a1b1f", "high": "222327", "fg": "ebe9e4", "fg2": "bebcb6",
         "mute": "77756f", "line2": "3a3a3b", "line3": "8a8884",
-        # ANSI: neutral black/white, the accent presets for the hues
-        "terms": ["1a1b1f", "ff5a5f", "b9e432", "ffb21e", "8a94ff", "ff3d81",
-                  "22d0e2", "bebcb6", "55565b", "ff8589", "d2f06e", "ffc85c",
-                  "aab1ff", "ff7aa8", "6fe3ef", "ebe9e4"],
     },
     "light": {
         "bg": "e4e2dd", "sunk": "d9d6d0", "low": "edebe7", "surface": "dedbd5",
         "surface2": "f5f4f1", "high": "f5f4f1", "fg": "111214", "fg2": "3b3b3e",
         "mute": "85827c", "line2": "b3b1ad", "line3": "5e5d5b",
-        # light terminals swap black and white (as the M3 anchors do): 0 is
-        # the lightest, 7 / 15 the darkest, so "white" text stays readable
-        "terms": ["d9d6d0", "c2272d", "4e7a00", "9a6300", "3a48c9", "c01558",
-                  "007f8c", "3b3b3e", "85827c", "e0454a", "669c00", "b87a00",
-                  "5563e6", "dd3375", "0098a6", "111214"],
     },
+}
+
+# The lab terminal is always ink: paper text on the ink ground, whatever the
+# desktop's mode. The hues are the shell's accent presets (lime green, amber
+# yellow, cyan, magenta) with a signal red and an iris blue to complete the
+# set; brights are the same hues lifted toward paper. The current accent
+# drives the cursor, the selection, links and the search box.
+LAB_TERM = {
+    "fg": "e6e4df", "bg": "0c0d0f",
+    "terms": [
+        "1d1e22",  # 0 graphite
+        "ff5c57",  # 1 signal red
+        "b9e432",  # 2 lime
+        "ffb21e",  # 3 amber
+        "7c8cff",  # 4 iris
+        "ff3d81",  # 5 magenta
+        "22d0e2",  # 6 cyan
+        "c2c0ba",  # 7 paper, dimmed
+        "5b5c61",  # 8 mute (comments)
+        "ff8a85",  # 9
+        "d0f06c",  # 10
+        "ffcc66",  # 11
+        "a6b1ff",  # 12
+        "ff7aa9",  # 13
+        "72e6f2",  # 14
+        "f4f2ed",  # 15 paper
+    ],
 }
 
 
@@ -199,12 +217,12 @@ def lab_colours(settings: dict, colours: dict) -> dict[str, str]:
         # window borders: the focused one in the ink/paper foreground
         "border": t["fg"], "borderInactive": t["line2"],
     })
-    for i, v in enumerate(t["terms"]):
+    for i, v in enumerate(LAB_TERM["terms"]):
         out[f"term{i}"] = v
     for alias, v in zip(ALIAS_NAMES, ["fg2", "fg2", "terms5", "terms4", "terms1",
                                       "terms9", "terms3", "terms11", "terms2",
                                       "terms6", "terms14", "terms12", "terms4", "terms12"]):
-        out[alias] = t["terms"][int(v[5:])] if v.startswith("terms") else t[v]
+        out[alias] = LAB_TERM["terms"][int(v[5:])] if v.startswith("terms") else t[v]
     return out
 
 
@@ -611,19 +629,31 @@ def render_terminal(settings: dict, colours: dict[str, str]) -> None:
     if source != "m3" and settings["name"] != "lab":
         return
 
-    foot = ["[colors]",
-            f"foreground={colours['onSurface']}",
-            f"background={colours['surface']}"]
+    lab = settings["name"] == "lab"
+    fg = LAB_TERM["fg"] if lab else colours["onSurface"]
+    bg = LAB_TERM["bg"] if lab else colours["surface"]
+    # foot 1.25+ only reads [colors-dark] / [colors-light]; the user config
+    # adds alpha / blur to [colors-dark] after including this file
+    foot = ["[colors-dark]", f"foreground={fg}", f"background={bg}"]
     foot += [f"regular{i}={colours[f'term{i}']}" for i in range(8)]
     foot += [f"bright{i}={colours[f'term{i + 8}']}" for i in range(8)]
+    if lab:
+        a = colours["primary"]
+        foot += [f"cursor={bg} {a}", f"selection-foreground={bg}",
+                 f"selection-background={a}", f"urls={a}",
+                 f"jump-labels={bg} {a}", f"scrollback-indicator={bg} {a}",
+                 f"search-box-match={bg} {a}",
+                 f"search-box-no-match={bg} {LAB_TERM['terms'][1]}"]
     _atomic_write(CACHE_DIR / "foot.ini", "\n".join(foot) + "\n")
 
     def osc(colour: str, *nums: int) -> str:
         r, g, b = colour[0:2], colour[2:4], colour[4:6]
         return f"\x1b]{';'.join(map(str, nums))};rgb:{r}/{g}/{b}\x1b\\"
 
-    seq = (osc(colours["onSurface"], 10) + osc(colours["surface"], 11)
+    seq = (osc(fg, 10) + osc(bg, 11)
            + osc(colours["secondary"], 12) + osc(colours["secondary"], 17))
+    if lab:
+        seq += osc(bg, 19)   # selected text on the accent
     for i in range(16):
         seq += osc(colours[f"term{i}"], 4, i)
     seq += (osc(colours["primary"], 4, 16) + osc(colours["secondary"], 4, 17)

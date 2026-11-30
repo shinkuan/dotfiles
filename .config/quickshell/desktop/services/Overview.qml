@@ -5,13 +5,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// KGrid overview state. The selection *is* the current workspace: it starts on
-// the cell the overview was opened from and every move switches there for real,
-// so Enter only has to close. Esc goes back to the cell it started on.
+// KGrid overview state; the overview itself is the deck's north station
+// (modules/overview/OverviewBody). The selection *is* the current workspace:
+// it starts on the cell the overview was opened from and every move switches
+// there for real, so Enter only has to close. Esc goes back to where it began.
 Singleton {
     id: root
 
-    property bool open: false
+    property bool open: false   // set by the deck while its overview is up
     property string activity: ""
     property int selX: 1
     property int selY: 1
@@ -47,21 +48,19 @@ Singleton {
         refresh();
     }
 
+    // the overview is the deck's north station; these open it there, on
+    // the focused monitor, with the desktop flying into its cell
     function show(): void {
-        begin();
-        open = true;
+        Requests.deck("overview");
     }
 
     function hide(): void {
-        open = false;
-        origin = null;
+        if (open)
+            Requests.deck("");
     }
 
     function toggle(): void {
-        if (open)
-            hide();
-        else
-            show();
+        Requests.deck("toggle:overview");
     }
 
     function refresh(): void {
@@ -101,22 +100,12 @@ Singleton {
             KGrid.switchTo(activity, selX, selY);
     }
 
-    function go(): void {
-        follow();
-        hide();
-    }
-
     // back to the cell the overview was opened on
     function revert(): void {
         const o = origin;
         const c = KGrid.current;
         if (o && (!c || c.activity !== o.activity || c.x !== o.x || c.y !== o.y))
             KGrid.switchTo(o.activity, o.x, o.y);
-    }
-
-    function cancel(): void {
-        revert();
-        hide();
     }
 
     IpcHandler {

@@ -20,13 +20,19 @@ Item {
     readonly property bool horizontal: false
     readonly property bool mirrored: false
     readonly property real exposedWidth: width + x
-    readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
+    readonly property var cell: KGrid.parse(onScreen.name)
     readonly property list<var> btConnected: Bluetooth.devices.values.filter(d => d.connected)
     readonly property var next: Calendar.upcoming(1)[0] ?? null
     property real cascade: 1
 
     signal dragged(real dx)
     signal itemClicked(string popout, real y)
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
@@ -223,7 +229,7 @@ Item {
                     font.letterSpacing: 1.3
                 }
                 Lbl {
-                    text: `X-${root.p2(root.cell?.x ?? 1)} Y-${root.p2(root.cell?.y ?? 1)} · WS ${String(root.monitor?.activeWorkspace?.id ?? 0).padStart(3, "0")}`
+                    text: `X-${root.p2(root.cell?.x ?? 1)} Y-${root.p2(root.cell?.y ?? 1)} · WS ${String(Math.max(0, onScreen.id)).padStart(3, "0")}`
                     color: kgRow.fgDim
                 }
             }

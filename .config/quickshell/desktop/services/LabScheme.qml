@@ -9,9 +9,10 @@ import "../config"
 // accent changes, `scheme set --name lab` re-renders the terminal palette,
 // GTK 3/4 (Nautilus and other libadwaita apps), Qt (qt6ct), hyprlock and the
 // Hyprland border colours. Open terminals get the new palette as OSC
-// sequences; Hyprland's borders are set live with `hyprctl eval`, so a
-// runtime HDR toggle is not reset by a config reload. On start the scheme is
-// brought in line if it was left on something else.
+// sequences. Hyprland's borders are set at once with `hyprctl eval`; the new
+// hypr/scheme/current.lua then also makes Hyprland auto-reload its config,
+// as any scheme change always has. On start the scheme is brought in line if
+// it was left on something else.
 Singleton {
     id: root
 

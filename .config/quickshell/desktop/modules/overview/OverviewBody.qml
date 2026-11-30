@@ -11,8 +11,8 @@ import "../../ui"
 // (block + app icon), and a frame that glides between cells. The selection is
 // the live workspace: arrows walk the grid and the desktop walks with them,
 // Enter/Space keeps the cell, Tab / letters change activity, Esc goes back to
-// where it was opened. The pointer only clicks and drags. Hosted by
-// OverviewWindow (SUPER+Tab) and by the deck as its north station; `done`
+// where it was opened. The pointer only clicks and drags. The deck hosts
+// it as its north station (SUPER+Tab opens it there too); `done`
 // asks the host to close, `toDeck` to go back to the deck.
 Item {
     id: root
@@ -22,7 +22,7 @@ Item {
     property bool backdrop: true   // the table under the cells; the deck has its own
     signal done
     signal toDeck
-    readonly property var currentCell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
+    readonly property var currentCell: KGrid.parse(onScreen.name)
     // the body spans the monitor, so its own size is the logical screen size (transform included)
     readonly property real logicalW: root.width > 0 ? root.width : (monitor ? monitor.width / monitor.scale : 1920)
     readonly property real logicalH: root.height > 0 ? root.height : (monitor ? monitor.height / monitor.scale : 1080)
@@ -77,6 +77,12 @@ Item {
             if (root.active)
                 root.rebuild();
         }
+    }
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
     }
 
     function p2(n: int): string {
@@ -199,6 +205,29 @@ Item {
             }
         }
 
+        // the activity's letter, outlined and cropped as on the wallpaper; it
+        // changes with the activity
+        Text {
+            id: letter
+
+            property real shift: 0
+            readonly property string glyph: Overview.activity === "main" ? "M" : Overview.activity.charAt(0).toUpperCase()
+
+            anchors.right: parent.right
+            anchors.rightMargin: -60
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: -560 + shift
+            text: ""
+            color: "transparent"
+            style: Text.Outline
+            styleColor: Tokens.glyph
+            font.family: Tokens.display
+            font.weight: Tokens.heavy
+            font.pixelSize: 1500
+            renderType: Text.QtRendering
+            Component.onCompleted: text = glyph
+        }
+
         // header: what this is, the activities, the keys
         Item {
             x: root.geo.x0
@@ -230,6 +259,8 @@ Item {
             }
 
             Row {
+                id: chips
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 spacing: 6
@@ -285,6 +316,24 @@ Item {
                             anchors.fill: parent
                             onEntered: Overview.activity = chip.modelData.id
                         }
+                    }
+                }
+            }
+
+            Rectangle {
+                readonly property int at: Math.max(0, KGrid.activities.findIndex(a => a.id === Overview.activity))
+
+                x: chips.x + at * 58
+                y: chips.y + chips.height + 5
+                width: 52
+                height: 3
+                color: Tokens.accent
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: Tokens.ms(320)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Tokens.ease
                     }
                 }
             }
@@ -363,9 +412,96 @@ Item {
                     border.width: 2
                     border.color: Tokens.fg
                 }
+                // the brackets close in on every move, a lock-on
                 Corners {
+                    id: lock
+
                     inset: -9
                     len: 16
+                }
+            }
+
+            // the plotter's scales: a label per column under the grid and per
+            // row left of it, the selected ones marked and the marks gliding
+            Repeater {
+                model: KGrid.columns
+
+                Lbl {
+                    required property int index
+
+                    x: index * (root.cellW + root.gap) + root.cellW / 2 - implicitWidth / 2
+                    y: grid.height + 14
+                    text: `X-${root.p2(index + 1)}`
+                    strong: index + 1 === Overview.selX
+                    size: 9
+                }
+            }
+            Repeater {
+                model: KGrid.rows
+
+                Lbl {
+                    required property int index
+
+                    x: -implicitWidth - 22
+                    y: index * (root.cellH + root.gap) + root.cellH / 2 - implicitHeight / 2
+                    text: `Y-${root.p2(index + 1)}`
+                    strong: index + 1 === Overview.selY
+                    size: 9
+                }
+            }
+            Rectangle {
+                x: (Overview.selX - 1) * (root.cellW + root.gap)
+                y: grid.height + 4
+                width: root.cellW
+                height: 3
+                color: Tokens.accent
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: Tokens.ms(260)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Tokens.ease
+                    }
+                }
+            }
+            Rectangle {
+                x: -10
+                y: (Overview.selY - 1) * (root.cellH + root.gap)
+                width: 3
+                height: root.cellH
+                color: Tokens.accent
+
+                Behavior on y {
+                    NumberAnimation {
+                        duration: Tokens.ms(260)
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Tokens.ease
+                    }
+                }
+            }
+
+            // an activity change sweeps an ink band over the grid; the new
+            // activity's windows come in behind it, column by column
+            Item {
+                anchors.fill: grid
+                z: 3000
+                clip: true
+
+                Rectangle {
+                    id: band
+
+                    x: -width
+                    width: 120
+                    height: parent.height
+                    color: Tokens.inv
+                    visible: sweep.running
+
+                    Rectangle {
+                        anchors.right: parent.right
+                        width: 6
+                        height: parent.height
+                        color: Tokens.accent
+                    }
                 }
             }
 
@@ -383,6 +519,62 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    NumberAnimation {
+        id: sweep
+
+        target: band
+        property: "x"
+        from: -band.width
+        to: grid.width
+        duration: Tokens.ms(480)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Tokens.ease
+    }
+
+    NumberAnimation {
+        id: lockOn
+
+        target: lock
+        property: "inset"
+        from: -28
+        to: -9
+        duration: Tokens.ms(240)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Tokens.ease
+    }
+
+    SequentialAnimation {
+        id: swapLetter
+
+        ParallelAnimation {
+            NumberAnimation { target: letter; property: "opacity"; to: 0; duration: Tokens.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.easeIn }
+            NumberAnimation { target: letter; property: "shift"; to: 60; duration: Tokens.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.easeIn }
+        }
+        ScriptAction { script: { letter.text = letter.glyph; letter.shift = -60; } }
+        ParallelAnimation {
+            NumberAnimation { target: letter; property: "opacity"; to: 1; duration: Tokens.ms(460); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease }
+            NumberAnimation { target: letter; property: "shift"; to: 0; duration: Tokens.ms(460); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease }
+        }
+    }
+
+    Connections {
+        target: Overview
+        enabled: root.active
+
+        function onActivityChanged(): void {
+            sweep.restart();
+            swapLetter.restart();
+        }
+
+        function onSelXChanged(): void {
+            lockOn.restart();
+        }
+
+        function onSelYChanged(): void {
+            lockOn.restart();
         }
     }
 

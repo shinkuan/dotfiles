@@ -39,9 +39,13 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
   `Notifs`, `Launcher`, `Picker`, `Overview` (also the grid geometry the
   deck aims at), `LabScheme` (runs `scheme set --name lab` when paper/ink or
   the accent changes, so terminals, GTK/Qt apps and Hyprland's borders
-  follow; borders are set live with `hyprctl eval`), `Players` (Mpris), `Lyrics` (LRCLIB synced lyrics for the
+  follow; borders are set at once with `hyprctl eval`, and writing the hypr
+  scheme file also makes Hyprland auto-reload), `Players` (Mpris), `Lyrics` (LRCLIB synced lyrics for the
   active player, cached per track; created on first use), `Sys` (host,
-  kernel, uptime), `Polkit`, `Requests` (global shortcuts + IPC), `Hdr`
+  kernel, uptime), `MonitorWorkspace` (a monitor's workspace, held over the
+  null Quickshell reports right after a focus change across monitors — use
+  it instead of `HyprlandMonitor.activeWorkspace`), `Polkit`, `Requests`
+  (global shortcuts + IPC), `Hdr`
   (per-monitor HDR state from Hyprland's monitor list; the switch is
   `_G.HDR` in `hypr/hyprland/hdr.lua`, which emits the custom event `hdr`
   after each change — used by the quick settings tile and `>hdr`).
@@ -72,7 +76,9 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
   `DeckQuick`, the launcher `Shelf` and `DeckPlaying` around the card; the
   stations (`Dashboard`, `Settings` with its pages in `settings/`, `Player`)
   sit behind `Loader`s that are active only while shown, so their scans and
-  timers stop with them. Shift+arrows move between views, Esc steps back.
+  timers stop with them; `StationBackdrop` (edge rulers, registration marks,
+  the station's name outlined along the bottom) stands in for the table's
+  grid there. Shift+arrows move between views, Esc steps back.
   For `overview` the card flies into its cell (`Overview.cellRect`) and
   fades out over the overview itself (`modules/overview/OverviewBody`,
   hosted right in the deck, so there is no window hand-over); leaving it

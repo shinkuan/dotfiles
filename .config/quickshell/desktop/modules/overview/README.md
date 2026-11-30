@@ -1,19 +1,19 @@
 # modules/overview
 
-Full-screen overlay showing one activity's KGrid cell grid with live window
-previews. `services/Overview.qml` holds the state (open, shown activity,
-selected cell, the cell it was opened on) and the `overview` IPC target;
-`OverviewBody.qml` is the overview itself; `OverviewWindow.qml` is the
-per-monitor window that hosts it for SUPER+Tab, and the deck hosts the same
-body as its north station (`done` / `toDeck` tell the host to close or to go
-back to the deck).
+One activity's KGrid cell grid with every window drawn as a tile, the
+deck's north station. `services/Overview.qml` holds the state (open, shown
+activity, selected cell, the cell it was opened on) and the `overview` IPC
+target; `show()` / `toggle()` (SUPER+Tab, the rail, IPC) open it through the
+deck, so the desktop always flies into its cell. `OverviewBody.qml` is the
+overview itself; the deck hosts it and routes keys to `key()`, and the body
+asks back through `done` (close the deck) and `toDeck` (Shift+Down).
 
 The selection is not a preview of where you *could* go — it is the current
-workspace. `show()` puts it on the cell the overview was opened from, every
+workspace. `begin()` puts it on the cell the overview was opened from, every
 `moveSelection` / `setActivity` calls `follow()`, which switches the compositor
-to the selected cell unless it is already there, and `OverviewWindow`'s
+to the selected cell unless it is already there, and the body's
 `onCurrentCellChanged` syncs the selection back when the workspace changes for
-any other reason. So Enter (`go()`) only has to close, and Esc (`cancel()`)
+any other reason. So Enter (`keep()`) only has to close, and Esc (`back()`)
 returns to `Overview.origin`. A drag preview assigns `Overview.activity`
 directly instead of going through `setActivity`, so hovering an activity chip
 mid-drag shows that activity without moving the desktop.

@@ -77,6 +77,25 @@ Item {
         }
     }
 
+    // a window comes in after the ones in the columns left of it, so a
+    // change of activity fills the grid in the direction of the sweep
+    opacity: 0
+    Component.onCompleted: appear.start()
+
+    SequentialAnimation {
+        id: appear
+
+        PauseAnimation {
+            duration: Tokens.ms(60 + 80 * ((root.cell?.x ?? 1) - 1))
+        }
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            to: 1
+            duration: Tokens.ms(180)
+        }
+    }
+
     // dragging writes x/y directly, which breaks the bindings; put them back
     function settle(): void {
         x = Qt.binding(() => root.initX);

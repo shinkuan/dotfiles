@@ -104,7 +104,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
   點歌詞跳到那裡。查歌詞會把曲名 / 歌手 / 專輯 / 長度送到 `lrclib.net`,`player.lyrics: false` 關閉。
 - **鎖定畫面**(`Super+L`):Quickshell `WlSessionLock`,先截下各螢幕再關門、PAM(`lock.pam`,預設 `login`)
   驗證;shell 重啟會接回原本的鎖。`qs` 不在時退回 hyprlock。
-- **Overview**(`Super+Tab`,或 deck 裡 `Shift+↑`):目前 activity 的 5×5 格子 + 即時視窗預覽。選取格從目前
+- **Overview**(`Super+Tab`,或 deck 裡 `Shift+↑`):deck 的北邊站點,桌面先縮進自己那格再展開格子;目前 activity 的 5×5 格子,視窗畫成色塊 + app icon。換 activity 時一條墨帶掃過格子。選取格從目前
   workspace 開始,方向鍵移動時桌面**跟著真的切過去**,Enter 留在選中的格子並關閉,
   Esc 回到打開時的格子,`Shift+↓` 回 deck;Tab / 字母鍵換 activity(同樣會切過去)。滑鼠只負責點與拖:
   點格子切換、點視窗聚焦、中鍵關閉、拖曳視窗到別的格子,hover 不會改變選取。
@@ -123,7 +123,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 設定檔:`.config/quickshell/desktop/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。
 `appearance.style` 預設 `lab`;`appearance.mode` / `accent` / `type` 也可用 `qs -c desktop ipc call theme mode ink` 之類切換
 (由 shell 回寫 config.json,只保留它認得的鍵)。舊的風格值(`frame`、`rim`、`ledger`…)仍可設,但只影響沿用
-`Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`;換紙 / 墨或重點色時,shell 會跑 `scheme set --name lab`,讓終端機、GTK(Nautilus 等)、Qt 與 Hyprland 視窗邊框跟著換(Hyprland 不用圓角,邊框用紙 / 墨的前景色)。
+`Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`;換紙 / 墨或重點色時,shell 會跑 `scheme set --name lab`,讓 GTK(Nautilus 等)、Qt 與 Hyprland 視窗邊框跟著換(Hyprland 不用圓角,邊框用紙 / 墨的前景色;改檔會觸發 Hyprland 自動重載)。終端機永遠是墨底紙字的 lab 配色,游標、選取與連結用目前的重點色。
 
 ### 常用快捷鍵
 

@@ -19,10 +19,16 @@ PanelWindow {
     id: root
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.screen)
-    readonly property bool hasFullscreen: monitor?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool hasFullscreen: onScreen.workspace?.hasFullscreen ?? false
     property bool barHovered: false
     // frame style: the border collapses for fullscreen windows
     property real frameThickness: Theme.frame && !hasFullscreen ? Config.borderThickness : 0
+
+    MonitorWorkspace {
+        id: onScreen
+
+        monitor: root.monitor
+    }
 
     Behavior on frameThickness {
         NumberAnimation {

@@ -29,10 +29,13 @@ Defaults: `dynamic / default / dark / content`.
 
 **`lab`** is the desktop shell's own look rather than a Material palette:
 `scheme set --name lab --flavour <lime|cyan|magenta|amber|violet> --mode
-dark|light` writes the paper (light) / ink (dark) surfaces, the accent and a
-lab terminal palette — the same values as the shell's `config/Tokens.qml` —
+dark|light` writes the paper (light) / ink (dark) surfaces and the accent —
+the same values as the shell's `config/Tokens.qml` —
 into every consumer, plus `border` / `borderInactive` for Hyprland and
-square corners for GTK. It always renders the terminal itself (the
+square corners for GTK. The terminal is always the ink lab palette
+(`LAB_TERM`: paper text on ink, the accent presets as ANSI hues, the
+current accent on the cursor, selection, links and search box) in whichever
+mode, written as foot's `[colors-dark]`. It always renders the terminal itself (the
 `terminal.source` switch below does not apply, and `wallpaper` skips hellwal
 while it is active). The shell's `services/LabScheme.qml` calls it whenever
 paper/ink or the accent changes.

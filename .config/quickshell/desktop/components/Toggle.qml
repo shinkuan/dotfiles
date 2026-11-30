@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Theme.lab ? 0 : height / 2
         color: root.checked ? Theme.accent : Colours.surfaceContainerHighest
         border.width: root.checked ? 0 : 2
         border.color: Colours.outline
@@ -31,7 +31,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: root.checked ? 18 : 14
         height: width
-        radius: width / 2
+        radius: Theme.lab ? 0 : width / 2
         color: root.checked ? Theme.accentText : Colours.outline
 
         Behavior on x {

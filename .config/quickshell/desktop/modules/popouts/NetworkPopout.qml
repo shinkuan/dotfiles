@@ -103,7 +103,8 @@ ColumnLayout {
                     visible: Net.secured(entry.modelData)
                     text: "lock"
                     font.pixelSize: Config.iconSize - 6
-                    color: Colours.surfaceVariantText
+                    // on the connected (inverted) row it follows the row's text
+                    color: entry.modelData.connected && Theme.lab ? Colours.alpha(Theme.activeText, 0.65) : Colours.surfaceVariantText
                 }
 
                 IconButton {

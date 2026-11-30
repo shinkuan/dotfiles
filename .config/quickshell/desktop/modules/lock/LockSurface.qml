@@ -468,13 +468,10 @@ WlSessionLockSurface {
         height: parent ? parent.height : 0
         clip: true
 
+        // flat: a gradient this shallow bands into steps on an 8-bit surface
         Rectangle {
             anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: door.west ? Tokens.bg : Tokens.surface }
-                GradientStop { position: 1; color: door.west ? Tokens.surface : Tokens.bg }
-            }
+            color: door.west ? Tokens.bg : Tokens.surface
         }
 
         Repeater {
@@ -495,6 +492,16 @@ WlSessionLockSurface {
             }
         }
 
+        // the word as large as the door allows, cropped only top or bottom
+        TextMetrics {
+            id: labelSize
+
+            font.family: Tokens.display
+            font.weight: Tokens.heavy
+            font.pixelSize: 340
+            text: door.label
+        }
+
         Text {
             x: door.west ? door.width - width - 70 : 70
             y: door.west ? door.height - height + 70 : -60
@@ -504,7 +511,7 @@ WlSessionLockSurface {
             styleColor: Tokens.line
             font.family: Tokens.display
             font.weight: Tokens.heavy
-            font.pixelSize: 340
+            font.pixelSize: Math.floor(Math.min(340, 340 * (door.width - 140) / Math.max(1, labelSize.advanceWidth)))
             renderType: Text.QtRendering
         }
 

@@ -24,7 +24,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: (Theme.capsule || Theme.poster) ? 10 : Theme.ledger ? 4 : 6
-        radius: (Theme.ledger || Theme.poster) ? 0 : height / 2
+        radius: (Theme.lab || Theme.ledger || Theme.poster) ? 0 : height / 2
         color: Colours.surfaceContainerHighest
 
         Rectangle {
