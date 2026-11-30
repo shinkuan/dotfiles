@@ -44,6 +44,7 @@ Singleton {
     readonly property alias resources: adapter.resources
     readonly property alias brightness: adapter.brightness
     readonly property alias lock: adapter.lock
+    readonly property alias player: adapter.player
     readonly property list<string> styles: ["lab", "rim", "ledger", "capsule", "signal", "poster", "frame", "classic"]
 
     // writes config.json back through the adapter (keys are preserved)
@@ -83,6 +84,12 @@ Singleton {
         function type(name: string): void {
             root.setAppearance("type", name, ["geometric", "industrial", "technical"]);
         }
+    }
+
+    // writes one key of config.json through the adapter
+    function setValue(section: string, key: string, value): void {
+        adapter[section][key] = value;
+        file.writeAdapter();
     }
 
     function setAppearance(key: string, value: string, allowed: list<string>): void {
@@ -195,6 +202,9 @@ Singleton {
             }
             property JsonObject resources: JsonObject {
                 property int interval: 2000
+            }
+            property JsonObject player: JsonObject {
+                property bool lyrics: true   // synced lyrics from lrclib.net (sends title / artist / album / length)
             }
             property JsonObject lock: JsonObject {
                 property string pam: "login"     // PAM service that authenticates the lock

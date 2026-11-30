@@ -15,47 +15,129 @@ PanelWindow {
     id: root
 
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property bool wanted: Launcher.open && (monitor?.focused ?? false)
+    readonly property bool focused: monitor?.focused ?? false
     readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
-    property real cam: 0      // 0 the desktop as it is, 1 the card
-    property real reveal: 0   // the regions around it
+    property string view: ""     // "" closed | deck | dashboard | settings | player
     property bool up: false
     property bool ready: false   // the composite has frames and may cover the desktop
+    // the desktop picture: 1 at rest, smaller as the camera pulls back
+    property real deskX: 0
+    property real deskY: 0
+    property real deskS: 1
+    // how far each view is in; regions and stations slide on these
+    property real kDeck: view === "deck" && ready ? 1 : 0
+    property real kDash: view === "dashboard" && ready ? 1 : 0
+    property real kSet: view === "settings" && ready ? 1 : 0
+    property real kPlay: view === "player" && ready ? 1 : 0
 
-    // where the card sits: a quarter in from the sides, a sixth from the top
+    Behavior on kDeck { NumberAnimation { duration: Tokens.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kDash { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kSet { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kPlay { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+
+    // where the card sits in the deck: a quarter in from the sides, a sixth from the top
     readonly property real cardX: Math.round(width / 4)
     readonly property real cardY: Math.round(height * 0.172)
     readonly property real cardW: Math.round(width / 2)
     readonly property real cardH: Math.round(height / 2)
+    // in a station the desktop shrinks to a fifth, in the corner away from it
+    readonly property real thumbS: 0.2
+    readonly property real thumbW: Math.round(width * thumbS)
+    readonly property real thumbH: Math.round(height * thumbS)
+
+    readonly property var station: view === "dashboard" ? dashL.item : view === "settings" ? setL.item : view === "player" ? playL.item : null
 
     function p2(n: int): string {
         return String(n).padStart(2, "0");
     }
 
-    function open(): void {
-        closeAnim.stop();
-        Hyprland.refreshToplevels();
-        up = true;
-        desk.live = true;
-        if (cam > 0)
-            openAnim.restart();
-        else
+    function rectFor(v: string): var {
+        switch (v) {
+        case "deck":
+            return [cardX, cardY, cardW / width];
+        case "dashboard":
+            return [width - 48 - thumbW, height - 48 - thumbH, thumbS];
+        case "settings":
+            return [48, height - 48 - thumbH, thumbS];
+        case "player":
+            return [width - 48 - thumbW, 48, thumbS];
+        }
+        return [0, 0, 1];
+    }
+
+    function aim(v: string, ms: int, curve): void {
+        const r = rectFor(v);
+        camX.to = r[0];
+        camY.to = r[1];
+        camS.to = r[2];
+        camX.duration = camY.duration = camS.duration = Tokens.ms(ms);
+        camX.easing.bezierCurve = camY.easing.bezierCurve = camS.easing.bezierCurve = curve;
+        cam.restart();
+    }
+
+    function go(v: string): void {
+        if (v === view)
+            return;
+        const was = view;
+        view = v;
+        if (v === "deck" && !Launcher.open)
+            Launcher.show();
+        if (v === "" && Launcher.open)
+            Launcher.hide();
+        if (was === "") {
+            cam.stop();
+            Hyprland.refreshToplevels();
+            deskX = 0;
+            deskY = 0;
+            deskS = 1;
+            up = true;
+            desk.live = true;
             settle.restart();
+        } else if (v === "") {
+            settle.stop();
+            aim("", 440, Tokens.ease);
+        } else {
+            aim(v, 560, Tokens.ease);
+        }
     }
 
-    function close(): void {
-        openAnim.stop();
-        settle.stop();
-        closeAnim.restart();
+    Connections {
+        target: Launcher
+
+        function onOpenChanged(): void {
+            if (Launcher.open && root.focused && root.view === "")
+                root.go("deck");
+            else if (!Launcher.open && root.view === "deck")
+                root.go("");
+        }
     }
 
-    onWantedChanged: wanted ? open() : close()
+    Connections {
+        target: Requests
+
+        function onDeck(v: string): void {
+            if (!root.focused && root.view === "")
+                return;
+            const toggle = v.startsWith("toggle:");
+            const want = toggle ? v.slice(7) : v;
+            root.go(toggle && want === root.view ? "" : want);
+        }
+
+        function onDashboard(action: string): void {
+            if (!root.focused && root.view === "")
+                return;
+            if (action === "close" || (action === "toggle" && root.view === "dashboard"))
+                root.go("");
+            else
+                root.go("dashboard");
+        }
+    }
 
     visible: up
     WlrLayershell.namespace: "desktop-deck"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: wanted ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: view !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
 
     anchors {
@@ -72,59 +154,36 @@ PanelWindow {
         interval: 90
         onTriggered: {
             root.ready = true;
-            openAnim.restart();
+            root.aim(root.view, 560, Tokens.ease);
         }
     }
 
     ParallelAnimation {
-        id: openAnim
+        id: cam
 
         NumberAnimation {
+            id: camX
+
             target: root
-            property: "cam"
-            to: 1
-            duration: Tokens.ms(560)
+            property: "deskX"
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Tokens.ease
         }
-        SequentialAnimation {
-            PauseAnimation {
-                duration: Tokens.ms(140)
-            }
-            NumberAnimation {
-                target: root
-                property: "reveal"
-                to: 1
-                duration: Tokens.ms(420)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Tokens.ease
-            }
-        }
-    }
+        NumberAnimation {
+            id: camY
 
-    SequentialAnimation {
-        id: closeAnim
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: root
-                property: "reveal"
-                to: 0
-                duration: Tokens.ms(180)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Tokens.easeIn
-            }
-            NumberAnimation {
-                target: root
-                property: "cam"
-                to: 0
-                duration: Tokens.ms(440)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Tokens.ease
-            }
+            target: root
+            property: "deskY"
+            easing.type: Easing.BezierSpline
         }
-        ScriptAction {
-            script: {
+        NumberAnimation {
+            id: camS
+
+            target: root
+            property: "deskS"
+            easing.type: Easing.BezierSpline
+        }
+        onFinished: {
+            if (root.view === "") {
                 root.up = false;
                 root.ready = false;
                 desk.live = false;
@@ -143,11 +202,31 @@ PanelWindow {
 
         Keys.onPressed: e => {
             const k = e.key;
-            if (k === Qt.Key_Escape)
-                Launcher.hide();
-            else if (k === Qt.Key_Return || k === Qt.Key_Enter)
+            const shift = (e.modifiers & Qt.ShiftModifier) !== 0;
+            const arrow = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down" }[k];
+            e.accepted = true;
+            if (shift && arrow) {
+                const from = { deck: { left: "dashboard", right: "settings", down: "player" }, dashboard: { right: "deck" }, settings: { left: "deck" }, player: { up: "deck" } }[root.view] ?? {};
+                if (root.view === "deck" && arrow === "up") {
+                    root.go("");
+                    Overview.toggle();
+                } else if (from[arrow]) {
+                    root.go(from[arrow]);
+                }
+                return;
+            }
+            if (k === Qt.Key_Escape) {
+                root.go(root.view === "deck" ? "" : "deck");
+                return;
+            }
+            if (root.view !== "deck") {
+                if (!(root.station?.key?.(e) ?? false))
+                    e.accepted = false;
+                return;
+            }
+            if (k === Qt.Key_Return || k === Qt.Key_Enter)
                 Launcher.activate(Launcher.selected);
-            else if (k === Qt.Key_Right || (k === Qt.Key_Tab && !(e.modifiers & Qt.ShiftModifier)) || k === Qt.Key_Down)
+            else if (k === Qt.Key_Right || (k === Qt.Key_Tab && !shift) || k === Qt.Key_Down)
                 Launcher.move(1);
             else if (k === Qt.Key_Left || k === Qt.Key_Backtab || k === Qt.Key_Up)
                 Launcher.move(-1);
@@ -155,7 +234,6 @@ PanelWindow {
                 Launcher.query = (e.modifiers & Qt.ControlModifier) ? "" : Launcher.query.slice(0, -1);
             else if (e.text.length > 0 && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
                 Launcher.query += e.text;
-            e.accepted = true;
         }
 
         // the table under the card
@@ -192,6 +270,7 @@ PanelWindow {
                 anchors.rightMargin: 24
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 18
+                visible: root.view === "deck"
                 text: `TABLE · ${root.screen.name} · ${root.width}×${root.height}`
             }
         }
@@ -202,18 +281,18 @@ PanelWindow {
             screen: root.screen
             monitor: root.monitor
             transformOrigin: Item.TopLeft
-            x: root.cardX * root.cam
-            y: root.cardY * root.cam
-            scale: 1 - (1 - root.cardW / root.width) * root.cam
+            x: root.deskX
+            y: root.deskY
+            scale: root.deskS
         }
 
         // the frame around the card and a click to go back
         Item {
-            x: root.cardX
-            y: root.cardY
-            width: root.cardW
-            height: root.cardH
-            opacity: root.reveal
+            x: root.deskX
+            y: root.deskY
+            width: root.width * root.deskS
+            height: root.height * root.deskS
+            opacity: root.ready && root.view !== "" && root.deskS < 0.98 ? 1 : 0
 
             Rectangle {
                 anchors.fill: parent
@@ -240,33 +319,36 @@ PanelWindow {
                 }
                 Lbl {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: root.view === "deck"
                     text: root.cell ? `${root.cell.activity === "main" ? "MAIN" : root.cell.activity.toUpperCase()} · X-${root.p2(root.cell.x)} Y-${root.p2(root.cell.y)} · WS ${String(root.monitor?.activeWorkspace?.id ?? 0).padStart(3, "0")} · ${root.p2(desk.windows.length)} WIN` : ""
                 }
             }
             Lbl {
                 anchors.top: parent.bottom
                 anchors.topMargin: 14
+                visible: root.view === "deck"
                 text: `SCALE ${(root.cardW / root.width).toFixed(2)} · ${root.cardW}×${root.cardH}`
             }
             Lbl {
                 anchors.top: parent.bottom
                 anchors.topMargin: 14
                 anchors.right: parent.right
-                text: "CLICK · ESC — RETURN"
+                text: root.view === "deck" ? "CLICK · ESC — RETURN" : "CLICK — RETURN"
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: Launcher.hide()
+                onClicked: root.go("")
             }
         }
 
         // ── north: the grid ──
         Item {
             x: root.cardX
-            y: 48 - 60 * (1 - root.reveal)
+            y: 48 - 60 * (1 - root.kDeck)
             width: root.cardW
             height: root.cardY - 80
-            opacity: root.reveal
+            opacity: root.kDeck
+            visible: opacity > 0
 
             Row {
                 spacing: 12
@@ -404,44 +486,61 @@ PanelWindow {
 
         // ── west: the system ──
         Panel {
-            x: 48 - 80 * (1 - root.reveal)
+            x: 48 - 80 * (1 - root.kDeck)
             y: 48
             width: root.cardX - 80
             height: root.height - 96
-            opacity: root.reveal
+            opacity: root.kDeck
+            visible: opacity > 0
             tag: "SYSTEM"
             zh: "系統"
 
             DeckSystem {
                 anchors.fill: parent
                 anchors.topMargin: 44
+                anchors.bottomMargin: 76
+            }
+            NavButton {
+                anchors.bottom: parent.bottom
+                text: "DASHBOARD · 儀表板"
+                hint: "⇧←"
+                onClicked: root.go("dashboard")
             }
         }
 
         // ── east: quick settings ──
         Panel {
-            x: root.cardX + root.cardW + 32 + 80 * (1 - root.reveal)
+            x: root.cardX + root.cardW + 32 + 80 * (1 - root.kDeck)
             y: 48
             width: root.width - root.cardX - root.cardW - 80
             height: root.height - 96
-            opacity: root.reveal
+            opacity: root.kDeck
+            visible: opacity > 0
             tag: "QUICK"
             zh: "快速設定"
 
             DeckQuick {
                 anchors.fill: parent
                 anchors.topMargin: 44
+                anchors.bottomMargin: 76
                 screenName: root.screen.name
+            }
+            NavButton {
+                anchors.bottom: parent.bottom
+                text: "SETTINGS · 設定"
+                hint: "⇧→"
+                onClicked: root.go("settings")
             }
         }
 
         // ── south: the shelf and what plays ──
         Item {
             x: root.cardX
-            y: root.cardY + root.cardH + 40 + 60 * (1 - root.reveal)
+            y: root.cardY + root.cardH + 40 + 60 * (1 - root.kDeck)
             width: root.cardW
             height: root.height - root.cardY - root.cardH - 88
-            opacity: root.reveal
+            opacity: root.kDeck
+            visible: opacity > 0
 
             Shelf {
                 width: parent.width - (playing.visible ? playing.width + 24 : 0)
@@ -455,7 +554,88 @@ PanelWindow {
                 anchors.bottom: parent.bottom
                 width: 316
                 height: parent.height - 72
+                onOpened: root.go("player")
             }
+        }
+
+        // ── the stations, loaded only while they are on screen ──
+        Loader {
+            id: dashL
+
+            anchors.fill: parent
+            active: root.view === "dashboard" || root.kDash > 0
+            sourceComponent: Dashboard {
+                deck: root
+                k: root.kDash
+            }
+        }
+        Loader {
+            id: setL
+
+            anchors.fill: parent
+            active: root.view === "settings" || root.kSet > 0
+            sourceComponent: Settings {
+                deck: root
+                k: root.kSet
+            }
+        }
+        Loader {
+            id: playL
+
+            anchors.fill: parent
+            active: root.view === "player" || root.kPlay > 0
+            sourceComponent: Player {
+                deck: root
+                k: root.kPlay
+            }
+        }
+    }
+
+    component NavButton: Rectangle {
+        id: nav
+
+        property string text
+        property string hint
+        signal clicked
+
+        x: 16
+        width: parent ? parent.width - 32 : 0
+        height: 52
+        anchors.bottomMargin: 16
+        color: navHov.hovered ? Tokens.inv : "transparent"
+        border.width: navHov.hovered ? 0 : 1
+        border.color: Tokens.line3
+
+        Rectangle {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: hintLbl.implicitWidth + 12
+            height: 20
+            color: navHov.hovered ? Tokens.accent : Tokens.inv
+
+            Lbl {
+                id: hintLbl
+
+                anchors.centerIn: parent
+                text: nav.hint
+                color: navHov.hovered ? Tokens.accentFg : Tokens.invFg
+                font.weight: Font.DemiBold
+            }
+        }
+        Lbl {
+            x: 60
+            anchors.verticalCenter: parent.verticalCenter
+            text: nav.text
+            color: navHov.hovered ? Tokens.invFg : Tokens.fg
+            font.weight: Font.DemiBold
+            size: 12
+        }
+        HoverHandler {
+            id: navHov
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: nav.clicked()
         }
     }
 

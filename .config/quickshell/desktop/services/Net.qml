@@ -8,7 +8,11 @@ import Quickshell.Networking
 Singleton {
     id: root
 
-    readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    // the radio NetworkManager drives, a connected one first; unmanaged radios (owly's) don't count
+    readonly property var wifi: {
+        const radios = Networking.devices.values.filter(d => d.type === DeviceType.Wifi);
+        return radios.find(d => d.nmManaged && d.connected) ?? radios.find(d => d.nmManaged) ?? radios[0] ?? null;
+    }
     readonly property var wired: Networking.devices.values.find(d => d.type === DeviceType.Wired && d.connected) ?? Networking.devices.values.find(d => d.type === DeviceType.Wired && d.hasLink) ?? Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
     readonly property bool wifiEnabled: Networking.wifiEnabled
     readonly property bool wiredConnected: wired?.connected ?? false

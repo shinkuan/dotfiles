@@ -16,6 +16,7 @@ Singleton {
     signal session()
     signal dashboard(string action)
     signal osd(string label, string icon, real value)
+    signal deck(string view)   // deck | dashboard | settings | player; empty closes
 
     GlobalShortcut {
         appid: "desktop"
@@ -112,6 +113,23 @@ Singleton {
 
         function close(): void {
             root.dashboard("close");
+        }
+    }
+
+    IpcHandler {
+        target: "deck"
+
+        function open(view: string): void {
+            root.deck(view || "deck");
+        }
+
+        // closes when that view is already up
+        function toggle(view: string): void {
+            root.deck("toggle:" + (view || "deck"));
+        }
+
+        function close(): void {
+            root.deck("");
         }
     }
 

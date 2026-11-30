@@ -119,7 +119,7 @@ Item {
         color: Tokens.line3
     }
     Repeater {
-        model: Math.ceil(root.height / 12)
+        model: Math.max(0, Math.ceil(root.height / 12))
 
         Rectangle {
             required property int index

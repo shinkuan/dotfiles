@@ -478,7 +478,7 @@ WlSessionLockSurface {
         }
 
         Repeater {
-            model: Math.ceil(door.width / 160) * Math.ceil(door.height / 160)
+            model: Math.max(0, Math.ceil(door.width / 160)) * Math.max(0, Math.ceil(door.height / 160))
 
             Item {
                 required property int index
@@ -522,7 +522,7 @@ WlSessionLockSurface {
             color: Tokens.inv
 
             Repeater {
-                model: Math.ceil(door.height / 40)
+                model: Math.max(0, Math.ceil(door.height / 40))
 
                 Rectangle {
                     required property int index

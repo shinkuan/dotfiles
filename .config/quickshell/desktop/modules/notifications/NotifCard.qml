@@ -45,7 +45,7 @@ Surface {
         clip: true
 
         Repeater {
-            model: Math.ceil(root.width / 16) + 2
+            model: Math.max(0, Math.ceil(root.width / 16) + 2)
 
             Rectangle {
                 required property int index

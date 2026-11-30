@@ -12,7 +12,11 @@ Row {
     property int weight: Font.Normal
     property color color: Tokens.fg
     readonly property real cellH: Math.ceil(metrics.height)
-    readonly property real digitW: Math.ceil(metrics.advanceWidth("0"))
+    // advanceWidth() is a call, so read the font to re-run on a size or family change
+    readonly property real digitW: {
+        metrics.font;
+        return Math.ceil(metrics.advanceWidth("0"));
+    }
 
     FontMetrics {
         id: metrics

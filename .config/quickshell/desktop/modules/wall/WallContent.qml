@@ -75,7 +75,7 @@ Item {
         Behavior on y { NumberAnimation { duration: Tokens.ms(500); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
 
         Repeater {
-            model: Math.ceil(field.width / field.pitch) * Math.ceil(field.height / field.pitch)
+            model: Math.max(0, Math.ceil(field.width / field.pitch)) * Math.max(0, Math.ceil(field.height / field.pitch))
 
             Item {
                 required property int index
@@ -134,7 +134,7 @@ Item {
     Rectangle { x: root.railX - 4; y: root.ruleY - 4; width: 9; height: 9; color: Tokens.accent }
 
     Repeater {
-        model: Math.ceil(root.height / 16)
+        model: Math.max(0, Math.ceil(root.height / 16))
 
         Rectangle {
             required property int index

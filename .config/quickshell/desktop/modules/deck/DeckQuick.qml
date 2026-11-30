@@ -117,6 +117,7 @@ Item {
         }
 
         Level {
+            width: root.width
             title: "VOLUME"
             zh: "音量"
             value: Audio.muted ? 0 : Audio.volume
@@ -129,6 +130,7 @@ Item {
             Level {
                 required property var modelData
 
+                width: root.width
                 title: "BRIGHTNESS"
                 zh: modelData.name
                 value: modelData.value
@@ -218,63 +220,4 @@ Item {
     }
 
     // a segmented level the pointer sets directly
-    component Level: Item {
-        id: level
-
-        property string title
-        property string zh
-        property real value: 0
-        signal picked(real v)
-
-        width: parent ? parent.width : 0
-        height: 64
-
-        Row {
-            x: 16
-            y: 12
-            spacing: 10
-
-            Lbl {
-                strong: true
-                text: level.title
-            }
-            Lbl {
-                text: level.zh
-            }
-        }
-        Roll {
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            y: 6
-            value: String(Math.round(level.value * 100)).padStart(3, "0")
-            family: Tokens.display
-            weight: Tokens.heavy
-            pixelSize: 22
-        }
-        Row {
-            id: segs
-
-            x: 16
-            y: 36
-            spacing: 2
-
-            Repeater {
-                model: 40
-
-                Rectangle {
-                    required property int index
-                    readonly property int k: Math.round(level.value * 40)
-
-                    width: (level.width - 32 - 39 * 2) / 40
-                    height: 20
-                    color: index < k ? (index === k - 1 ? Tokens.accent : Tokens.fg) : Tokens.line2
-                }
-            }
-        }
-        MouseArea {
-            anchors.fill: segs
-            onPressed: m => level.picked(Math.max(0, Math.min(1, m.x / width)))
-            onPositionChanged: m => level.picked(Math.max(0, Math.min(1, m.x / width)))
-        }
-    }
 }

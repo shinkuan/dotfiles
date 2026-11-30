@@ -205,6 +205,10 @@
         "position": "top",
         "showDangerous": false
     },
+    "lock": {
+        "pam": "login",
+        "pamDir": ""
+    },
     "notifications": {
         "criticalTimeout": 0,
         "maxHistory": 200,
@@ -214,6 +218,9 @@
     },
     "osd": {
         "hideDelay": 2000
+    },
+    "player": {
+        "lyrics": true
     },
     "popouts": {
         "listHeight": 320,

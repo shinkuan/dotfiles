@@ -10,12 +10,19 @@ Rectangle {
 
     readonly property MprisPlayer player: Players.active
     property real progress: 0
+    signal opened
 
     color: Tokens.surface
     border.width: 1
     border.color: Tokens.line2
 
     Corners {}
+
+    // the card itself opens the player; the controls sit above this
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.opened()
+    }
 
     // MPRIS reports the position only when asked; ask while on screen
     Timer {
@@ -50,7 +57,7 @@ Rectangle {
         spacing: 4
 
         Lbl {
-            text: `NOW PLAYING · ${(root.player?.identity ?? "").toUpperCase()}`
+            text: `NOW PLAYING · ⇧↓ · ${(root.player?.identity ?? "").toUpperCase()}`
         }
         Txt {
             width: parent.width

@@ -21,7 +21,7 @@ Rectangle {
         height: parent.height
 
         Repeater {
-            model: Math.ceil(stripes.width / 32) + 2
+            model: Math.max(0, Math.ceil(stripes.width / 32) + 2)
 
             Rectangle {
                 required property int index
