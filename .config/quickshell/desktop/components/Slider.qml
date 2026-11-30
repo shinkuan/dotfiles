@@ -57,7 +57,9 @@ Item {
 
                 width: 6
                 height: 8
-                color: index < Math.round(root.value * Math.floor((root.width + 2) / 8)) ? root.accent : Colours.surfaceContainerHighest
+                readonly property int filled: Math.round(root.value * Math.floor((root.width + 2) / 8))
+                // lab: ink segments with the accent only on the leading one
+                color: index < filled ? (Theme.lab && index < filled - 1 ? Colours.surfaceText : root.accent) : Colours.surfaceContainerHighest
             }
         }
     }

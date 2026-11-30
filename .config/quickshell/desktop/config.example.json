@@ -3,7 +3,7 @@
         "scale": 0.8
     },
     "appearance": {
-        "style": "frame",
+        "style": "lab",
         "opacity": 1
     },
     "bar": {

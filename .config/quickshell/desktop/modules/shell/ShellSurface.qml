@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../../config"
 import "../../services"
-import "../bar"
+import "../rail"
 import "../popouts"
 import "../osd"
 import "../notifications"
@@ -219,7 +219,7 @@ PanelWindow {
         radii: Qt.vector4d(Theme.radius, osd.height / 2, Theme.radius, Theme.radius)
     }
 
-    Bar {
+    Rail {
         id: bar
 
         monitor: root.monitor

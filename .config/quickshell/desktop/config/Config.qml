@@ -11,7 +11,7 @@ Singleton {
 
     readonly property string fontFamily: Theme.font
     readonly property string fontFamilyMono: Theme.fontMono
-    readonly property string iconFont: "Material Symbols Rounded"
+    readonly property string iconFont: Theme.lab ? "Material Symbols Sharp" : "Material Symbols Rounded"
     readonly property int fontSize: 13
     readonly property int iconSize: 21
 
@@ -43,7 +43,7 @@ Singleton {
     readonly property alias screenshot: adapter.screenshot
     readonly property alias resources: adapter.resources
     readonly property alias brightness: adapter.brightness
-    readonly property list<string> styles: ["rim", "ledger", "capsule", "signal", "poster", "frame", "classic"]
+    readonly property list<string> styles: ["lab", "rim", "ledger", "capsule", "signal", "poster", "frame", "classic"]
 
     // writes config.json back through the adapter (keys are preserved)
     function setStyle(name: string): void {
@@ -109,7 +109,7 @@ Singleton {
             id: adapter
 
             property JsonObject appearance: JsonObject {
-                property string style: "rim"   // rim | ledger | capsule | signal | poster | frame | classic
+                property string style: "lab"   // lab | rim | ledger | capsule | signal | poster | frame | classic
                 property real opacity: 1       // panel alpha multiplier; below 1 the compositor blur shows through
                 property string mode: "paper"   // paper | ink
                 property string accent: "lime"  // lime | cyan | magenta | amber | violet

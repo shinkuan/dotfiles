@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../config"
 
 Singleton {
     id: root
@@ -10,7 +11,8 @@ Singleton {
     readonly property string dir: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/scheme`
     property var palette: ({})
     property var meta: ({})
-    readonly property bool light: (meta.mode ?? "dark") === "light"
+    readonly property bool lab: Config.appearance.style === "lab"
+    readonly property bool light: lab ? !Tokens.ink : (meta.mode ?? "dark") === "light"
 
     // fallbacks let the shell render before the first scheme generation.
     // M3 "on*" roles are exposed as *Text: a property named on<X> resolves
@@ -52,8 +54,75 @@ Singleton {
     readonly property color scrim: c("scrim", "#000000")
 
     function c(name: string, fallback: string): color {
+        if (lab) {
+            const t = labRole(name);
+            if (t !== undefined)
+                return t;
+        }
         const v = root.palette[name];
         return v ? "#" + v : fallback;
+    }
+
+    // the lab style maps the M3 roles onto Tokens: selection is inversion,
+    // the accent is a marker, never a large fill
+    function labRole(name: string): var {
+        const T = Tokens;
+        switch (name) {
+        case "background":
+        case "surface":
+        case "surfaceDim":
+            return T.bg;
+        case "surfaceBright":
+        case "surfaceVariant":
+        case "surfaceContainerHigh":
+            return T.surface2;
+        case "surfaceContainerLowest":
+            return T.sunk;
+        case "surfaceContainerLow":
+        case "surfaceContainer":
+            return T.surface;
+        case "surfaceContainerHighest":
+            return mix(T.surface2, T.fg, 0.06);
+        case "onSurface":
+            return T.fg;
+        case "onSurfaceVariant":
+            return T.fg2;
+        case "outline":
+            return T.mute;
+        case "outlineVariant":
+            return mix(T.bg, T.fg, 0.22);
+        case "inverseSurface":
+        case "primaryContainer":
+        case "secondaryContainer":
+            return T.inv;
+        case "inverseOnSurface":
+        case "onPrimaryContainer":
+        case "onSecondaryContainer":
+        case "onSecondary":
+            return T.invFg;
+        case "primary":
+        case "tertiary":
+        case "success":
+            return T.accentText;
+        case "onPrimary":
+        case "onTertiary":
+        case "onSuccess":
+        case "onTertiaryContainer":
+            return T.accentFg;
+        case "tertiaryContainer":
+            return T.accent;
+        case "secondary":
+            return T.fg2;
+        case "error":
+        case "errorContainer":
+            return T.warn;
+        case "onError":
+        case "onErrorContainer":
+            return "#111214";
+        case "scrim":
+            return "#000000";
+        }
+        return undefined;
     }
 
     function alpha(base: color, a: real): color {
