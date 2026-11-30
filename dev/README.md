@@ -47,7 +47,7 @@ env WAYLAND_DISPLAY=<nested socket> HYPRLAND_INSTANCE_SIGNATURE=<nested sig> \
     XDG_STATE_HOME=/tmp/$USER-<worktree name>-state \
     XDG_CACHE_HOME=/tmp/$USER-<worktree name>-cache \
     PATH=<worktree>/.local/bin:$PATH \
-    qs -c desktop
+    qs -c x-shell
 ```
 
 `dev/nested-shell.sh` builds exactly that environment for the newest nested

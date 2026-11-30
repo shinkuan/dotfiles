@@ -1,7 +1,7 @@
 [Unit]
 Description=Keep the desktop awake while a game controller is in use
 PartOf=graphical-session.target
-After=desktop-shell.service
+After=x-shell.service
 StartLimitIntervalSec=60
 StartLimitBurst=5
 

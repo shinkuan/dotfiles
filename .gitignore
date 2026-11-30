@@ -25,7 +25,6 @@
 .config/microsoft-edge*/
 
 # Live shell config, seeded from config.example.json (holds the CalDAV url/user)
-.config/quickshell/desktop/config.json
 
 # airdropd build output
 tools/airdropd/target/

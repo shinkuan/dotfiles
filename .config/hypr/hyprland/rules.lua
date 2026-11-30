@@ -150,28 +150,7 @@ hl.window_rule({
 -- ================================ --
 -- Layer Rules
 -- ================================ --
--- Desktop shell surfaces (namespaces are set in the shell's QML).
-hl.layer_rule({
-    name         = "layerrule-desktop-shell",
-    match        = { namespace = "^(desktop-shell|desktop-launcher|desktop-polkit|desktop-summon)$" },
-    blur         = true,
-    ignore_alpha = 0.5,
-})
-
--- the overview is a translucent card over the desktop; blur everything it paints
-hl.layer_rule({
-    name         = "layerrule-desktop-overview",
-    match        = { namespace = "desktop-overview" },
-    blur         = true,
-    ignore_alpha = 0,
-    animation    = "fadeLayers",
-})
-
-hl.layer_rule({
-    name    = "layerrule-desktop-instant",
-    match   = { namespace = "^(desktop-areapicker|desktop-edge|desktop-idle|desktop-background|desktop-launcher)$" },
-    no_anim = true,
-})
+-- x-shell's own surfaces: hyprland/xshell_rules.lua (from the x-shell submodule).
 
 hl.layer_rule({
     name         = "layerrule-quickvoice",

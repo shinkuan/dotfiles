@@ -7,7 +7,7 @@ user manager; nothing is enabled at boot.
 
 | Unit | Runs | Notes |
 |---|---|---|
-| `desktop-shell.service` | `qs -c desktop` | the desktop shell; `Restart=on-failure`, logs in `journalctl --user -u desktop-shell` |
+| `x-shell.service` | `qs -c x-shell` | the desktop shell (a symlink into the x-shell submodule); `Restart=on-failure`, logs in `journalctl --user -u x-shell` |
 | `joystick-idle-watch.service` | `~/.local/bin/joystick-idle-watch` | keeps the session awake while a controller is used |
 | `airdropd.service` | `~/.local/bin/airdropd` | AirDrop with iPhones (`tools/airdropd`); holds owly's radio while it runs, logs in `journalctl --user -u airdropd` |
 | `hypridle.service` | packaged unit from `hypridle` | idle lock / DPMS; not shipped here |

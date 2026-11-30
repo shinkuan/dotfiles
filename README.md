@@ -1,7 +1,7 @@
 # dotfiles
 
 Arch Linux + Hyprland(NVIDIA)日常環境,目標:一台全新電腦 → 完整可用的 daily driver。
-桌面 shell 是自己用 quickshell 寫的(`.config/quickshell/desktop`),沒有第三方 shell 相依。
+桌面 shell 是自己用 quickshell 寫的 **x-shell**,獨立一個 repo,以 submodule 掛在 `.config/quickshell/x-shell`(clone 後 `git submodule update --init`,install.sh 會做);沒有第三方 shell 相依。
 
 ## 新機器安裝流程
 
@@ -75,21 +75,21 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 
 ## Desktop shell
 
-`qs -c desktop`,由 `desktop-shell.service` 管理(`Restart=on-failure`,
-`journalctl --user -u desktop-shell` 看 log,`systemctl --user restart desktop-shell` 重啟)。
+`qs -c x-shell`,由 `x-shell.service` 管理(`Restart=on-failure`,
+`journalctl --user -u x-shell` 看 log,`systemctl --user restart x-shell` 重啟)。
 
 - **風格**:`lab` —— 紙(PAPER)/ 墨(INK)兩種明暗、一個重點色(lime / cyan / magenta / amber / violet)、
   直角、三套字型(geometric / industrial / technical)。桌布由 shell 自己畫(純色 + 裝飾線 + activity 字母),
   不用圖片。全部在設定站點的 APPEARANCE 頁切換。
 - **隱藏式 rail**(左側文字選單):滑鼠碰到螢幕邊緣就滑出,離開就收;從邊緣往內拖 20px 釘住、
-  反向拖收回;`qs -c desktop ipc call bar toggle` 亦可。全螢幕視窗時整個 rail 停用,只剩 OSD。
+  反向拖收回;`qs -c x-shell ipc call bar toggle` 亦可。全螢幕視窗時整個 rail 停用,只剩 OSD。
 - **Hover popouts**:滑到 bar 上的模組就展開,點一下完成 —— KGrid 格子、資源、音訊
   (切換輸出/輸入裝置、各 app 音量)、網路(Wi-Fi 連線 / 密碼)、VPN(nmcli:OpenVPN + WireGuard)、
   藍牙、通知中心、月曆、電源(快速開關 + session 按鈕,危險動作要點兩下)。
 - **OSD**:音量 / 麥克風 / 亮度(內建面板走 brightnessctl,外接螢幕走 ddcutil);
   切換 KGrid 格子時彈出 5×5 地圖與移動路徑,換 activity 時一條橫帶掃過。
 - **通知**:自帶 notification daemon;popup 可中鍵 / 右滑關閉、支援 action 與 inline reply;
-  歷史持久化在 `$XDG_STATE_HOME/desktop-shell/`;勿擾模式。
+  歷史持久化在 `$XDG_STATE_HOME/x-shell/`;勿擾模式。
 - **Deck**(`Super` 單擊 / `Super+Space`):桌面往後拉成桌上的一張即時卡片,四周是 activity 地圖、
   系統狀態、快速設定、launcher 書架與正在播放。直接打字就是搜尋:app、`>` 動作(定義在 `config.json`;`>mode` / `>accent` / `>type` 切換外觀)、
   `=` 計算(qalc)、`;` 剪貼簿歷史(cliphist)、`:` emoji;數學式子直接輸入也會算。
@@ -111,17 +111,17 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 - **Summon 面板**(`Super+D` 在滑鼠位置、`Super+Shift+D` 在螢幕中央):時鐘、KGrid 格子、
   音量 / 亮度、播放控制與 launcher 入口,叫出來時滑鼠正好在正中心。
 - **月曆與待辦**:讀本機 ICS 目錄,設了 `calendar.url` / `calendar.username` 就再接 CalDAV
-  伺服器(自架 Radicale 等);密碼用 `desktop-calendar set-password` 存進 systemd-creds。
-  在 Dashboard 站點勾待辦會寫回伺服器。細節見 `.config/quickshell/desktop/README.md`。
+  伺服器(自架 Radicale 等);密碼用 `x-shell-calendar set-password` 存進 systemd-creds。
+  在 Dashboard 站點勾待辦會寫回伺服器。細節見 `.config/quickshell/x-shell/README.md`。
 - **區域截圖**(`Print`、`Super+Shift+S`;`Super+Shift+Alt+S` 直接進剪貼簿):凍結畫面後拖選,
   滑到視窗上會自動吸附,Space 切換 satty / 剪貼簿,Esc 取消。
-- **桌面時鐘**:桌布上的時鐘,deck 的快速設定、設定站點或 `qs -c desktop ipc call desktopClock toggle` 開關。
+- **桌面時鐘**:桌布上的時鐘,deck 的快速設定、設定站點或 `qs -c x-shell ipc call desktopClock toggle` 開關。
 - **Keep awake**:電源 popout 的開關(`ipc call idle toggle`);播放音訊時自動抑制 idle;
   手把有輸入時也會抑制(`joystick-idle-watch`)。
 - **Polkit 代理**在 shell 內;註冊失敗(例如崩潰自重啟時舊行程還沒放掉 agent)會換 path 軟重載重試,最多 3 次;shell 掛掉時手動跑 `polkit-fallback`。
 
-設定檔:`.config/quickshell/desktop/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。
-`appearance.style` 預設 `lab`;`appearance.mode` / `accent` / `type` 也可用 `qs -c desktop ipc call theme mode ink` 之類切換
+設定檔:`.config/quickshell/x-shell/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。
+`appearance.style` 預設 `lab`;`appearance.mode` / `accent` / `type` 也可用 `qs -c x-shell ipc call theme mode ink` 之類切換
 (由 shell 回寫 config.json,只保留它認得的鍵)。舊的風格值(`frame`、`rim`、`ledger`…)仍可設,但只影響沿用
 `Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`;換紙 / 墨或重點色時,shell 會跑 `scheme set --name lab`,讓 GTK(Nautilus 等)、Qt 與 Hyprland 視窗邊框跟著換(Hyprland 不用圓角,邊框用紙 / 墨的前景色;改檔會觸發 Hyprland 自動重載)。終端機永遠是墨底紙字的 lab 配色,游標、選取與連結用目前的重點色。
 
@@ -171,8 +171,8 @@ separate `git worktree` and test in a nested Hyprland session
    points at — never `git switch` there.
 2. `./install.sh --link` to link new systemd units / scripts and seed any new
    gitignored files, then `systemctl --user daemon-reload`.
-3. Log out and back in: `execs.lua` starts `desktop-shell.service` at session
-   start. From a running session, `systemctl --user restart desktop-shell`
+3. Log out and back in: `execs.lua` starts `x-shell.service` at session
+   start. From a running session, `systemctl --user restart x-shell`
    restarts only the shell.
 4. Rollback is a `git revert` of the merge plus another relogin; the previous
    shell's packages are never removed by this repo, so nothing needs
@@ -184,5 +184,5 @@ type in the deck (`Super`) and walk its stations with Shift+arrows; lock with
 `Super+L` and unlock with the real password; play something in Spotify and
 open the player station; drag a window between cells in the overview
 (`Super+Tab`); run `pkexec true` for the polkit dialog; press a controller
-button and confirm `qs -c desktop ipc call idle isInhibited` says true;
+button and confirm `qs -c x-shell ipc call idle isInhibited` says true;
 brightness keys on an external monitor; a real notification with actions.

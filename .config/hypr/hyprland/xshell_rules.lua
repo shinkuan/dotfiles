@@ -1,0 +1,1 @@
+../../quickshell/x-shell/hyprland/rules.lua

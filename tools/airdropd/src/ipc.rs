@@ -49,7 +49,7 @@ pub async fn serve(
     let listener = UnixListener::bind(path)?;
     // A shell that started first may have stopped looking for us.
     let _ = tokio::process::Command::new("qs")
-        .args(["-c", "desktop", "ipc", "call", "airdrop", "reconnect"])
+        .args(["-c", "x-shell", "ipc", "call", "airdrop", "reconnect"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

@@ -35,6 +35,7 @@ require("hyprland.cursor")
 require("hyprland.monitors")
 require("hyprland.general")
 require("hyprland.rules")
+require("hyprland.xshell_rules")  -- x-shell's layer rules, from the submodule
 require("hyprland.kgrid")    -- 2D workspace engine (defines _G.KGrid); must load before keybinds
 require("hyprland.hdr")      -- defines _G.HDR (SUPER+ALT+H, shell quick settings, launcher)
 require("hyprland.keybinds")

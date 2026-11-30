@@ -1,7 +1,7 @@
 [Unit]
 Description=AirDrop with iPhones, on owly's radio
 PartOf=graphical-session.target
-After=desktop-shell.service
+After=x-shell.service
 StartLimitIntervalSec=300
 StartLimitBurst=5
 

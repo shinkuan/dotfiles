@@ -7,6 +7,10 @@ fallback) — never hardwire `$HOME/.config` or an absolute home path.
 
 ## scheme
 
+`scheme` and `x-shell-calendar` live in the x-shell submodule
+(`.config/quickshell/x-shell/bin/`); the entries here are symlinks to them, so
+`install.sh` copies the submodule's current version.
+
 Colour scheme generator (Material You via `materialyoucolor` +
 `python-pillow`). Generates the full palette (M3 roles, `term0`–`term15`,
 catppuccin-style aliases, KDE semantic colours, overlays, success roles) and
@@ -70,7 +74,7 @@ wallpaper.
 
 Runs as `joystick-idle-watch.service` (user unit, started by the Hyprland
 autostart). Watches `/dev/input/by-id/*-event-joystick` (hotplug-aware) and
-pings the shell (`qs -c desktop ipc call idle activity`) while a controller
+pings the shell (`qs -c x-shell ipc call idle activity`) while a controller
 is being used, because controller input never resets the compositor's idle
 timer. Unreadable device nodes are reported with a notification and on
 stderr instead of failing silently; `install.sh` installs the udev

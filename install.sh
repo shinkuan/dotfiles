@@ -103,7 +103,7 @@ PACKAGES=(
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     xdg-user-dirs
-    quickshell-git            # desktop shell runtime (.config/quickshell/desktop)
+    quickshell-git            # desktop shell runtime (x-shell, the .config/quickshell/x-shell submodule)
     gtk-layer-shell
     polkit-gnome              # manual fallback agent only (polkit-fallback)
     gnome-keyring
@@ -511,6 +511,10 @@ link_config() {
 
 info "Symlinking .config entries into $CONFIG_HOME..."
 mkdir -p "$CONFIG_HOME"
+# The shell is a submodule (x-shell): check it out before anything links into it.
+git -C "$REPO_ROOT" -c protocol.file.allow=always submodule update --init --recursive \
+    || warn "could not check out the x-shell submodule (.config/quickshell/x-shell)"
+
 for src in "$REPO_ROOT"/.config/*; do
     name="$(basename "$src")"
     dst="$CONFIG_HOME/$name"
@@ -555,10 +559,10 @@ if [[ ! -e "$REPO_ROOT/.config/hypr/hyprland/local.lua" ]]; then
     cp "$REPO_ROOT/.config/hypr/hyprland/local.lua.example" "$REPO_ROOT/.config/hypr/hyprland/local.lua"
 fi
 
-# Seed the shell's live config (gitignored; holds the CalDAV url/username).
-if [[ ! -e "$REPO_ROOT/.config/quickshell/desktop/config.json" ]]; then
-    info "Seeding desktop shell config from config.example.json..."
-    cp "$REPO_ROOT/.config/quickshell/desktop/config.example.json" "$REPO_ROOT/.config/quickshell/desktop/config.json"
+# Seed the shell's live config (gitignored in x-shell; holds the CalDAV url/username).
+if [[ ! -e "$REPO_ROOT/.config/quickshell/x-shell/config.json" ]]; then
+    info "Seeding x-shell config from config.example.json..."
+    cp "$REPO_ROOT/.config/quickshell/x-shell/config.example.json" "$REPO_ROOT/.config/quickshell/x-shell/config.json"
 fi
 
 # qt6ct cannot expand env vars in its config: seed the real file from the

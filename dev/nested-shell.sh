@@ -2,7 +2,7 @@
 # Run the desktop shell (or any command) against the newest nested Hyprland
 # instance with this worktree's XDG isolation, matching nested-session.sh.
 #
-#   dev/nested-shell.sh                 # start `qs -c desktop` (foreground)
+#   dev/nested-shell.sh                 # start `qs -c x-shell` (foreground)
 #   dev/nested-shell.sh ipc call bar toggle
 #   dev/nested-shell.sh -- grim shot.png
 #   HYPR_SIG=<signature> dev/nested-shell.sh ...   # pick an instance explicitly
@@ -40,10 +40,10 @@ export DOTFILES_NESTED=1
 export PATH="$REPO_ROOT/.local/bin:$PATH"
 
 if [[ $# -eq 0 ]]; then
-    exec qs -c desktop
+    exec qs -c x-shell
 elif [[ $1 == "--" ]]; then
     shift
     exec "$@"
 else
-    exec qs -c desktop "$@"
+    exec qs -c x-shell "$@"
 fi

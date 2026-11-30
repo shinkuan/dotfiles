@@ -159,7 +159,7 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     call({"cmd": "stage", **payload})
-    subprocess.Popen(["qs", "-c", "desktop", "ipc", "call", "popout", "open", "airdrop"],
+    subprocess.Popen(["qs", "-c", "x-shell", "ipc", "call", "popout", "open", "airdrop"],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0
 

@@ -40,16 +40,16 @@ To add an activity: append to `M.defs` and add the two binds
 
 ## Binds and the desktop shell
 
-Shell features are bound as global shortcuts (`dsp.global("desktop:<name>")`,
+Shell features are bound as global shortcuts (`dsp.global("x-shell:<name>")`,
 registered by the shell's `services/Requests.qml`). Actions that should keep
-working without the shell use `qs -c desktop ipc call ... || <fallback tool>`.
+working without the shell use `qs -c x-shell ipc call ... || <fallback tool>`.
 Hyprland 0.56 dispatchers take Lua tables, e.g.
 `hl.dsp.window.close({ window = "address:0x..." })`.
 
 ## Autostart
 
 `execs.lua` imports the session environment into the systemd user manager and
-restarts `desktop-shell`, `hypridle` and `joystick-idle-watch`. A nested session
+restarts `x-shell`, `hypridle` and `joystick-idle-watch`. A nested session
 sets `DOTFILES_NESTED`, which skips that block so the shell under test can be
 started by hand and the session does not lock. It cannot key off
 `WAYLAND_DISPLAY`: Hyprland replaces that with its own socket before the

@@ -19,7 +19,7 @@ import time
 BY_ID = "/dev/input/by-id"
 PING_INTERVAL = float(os.environ.get("JOYSTICK_PING_INTERVAL", "20"))
 RESCAN_INTERVAL = 3.0
-PING = ["qs", "-c", "desktop", "ipc", "call", "idle", "activity"]
+PING = ["qs", "-c", "x-shell", "ipc", "call", "idle", "activity"]
 
 
 def log(msg: str) -> None:

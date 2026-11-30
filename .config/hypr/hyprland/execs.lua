@@ -30,10 +30,10 @@ hl.on("hyprland.start", function()
             .. " GDK_SCALE LIBVA_DRIVER_NAME __GLX_VENDOR_LIBRARY_NAME ELECTRON_OZONE_PLATFORM_HINT NVD_BACKEND"
             .. " QT_QPA_PLATFORMTHEME QSG_RENDER_LOOP QT_IM_MODULE XMODIFIERS"
             .. " XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME"
-            .. " && systemctl --user restart desktop-shell.service hypridle.service joystick-idle-watch.service"
+            .. " && systemctl --user restart x-shell.service hypridle.service joystick-idle-watch.service"
             .. ' && { [ ! -x "$HOME/.local/bin/airdropd" ] || systemctl --user restart airdropd.service; }')
         -- the shell comes up a moment after the session; hyprlock if it never does
-        hl.exec_cmd("sh -c 'for i in $(seq 20); do qs -c desktop ipc call lock lock 2>/dev/null && exit 0; sleep 0.25; done; hyprlock'")
+        hl.exec_cmd("sh -c 'for i in $(seq 20); do qs -c x-shell ipc call lock lock 2>/dev/null && exit 0; sleep 0.25; done; hyprlock'")
     end
 
     -- Tray applets

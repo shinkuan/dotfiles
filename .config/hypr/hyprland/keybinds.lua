@@ -8,40 +8,40 @@ local dsp  = hl.dsp
 local bind = hl.bind
 
 -- ============================ --
--- Shell (desktop): global shortcuts are handled by the shell itself;
+-- Shell (x-shell): global shortcuts are handled by the shell itself;
 -- IPC calls fall back to a plain tool when the shell is not running.
 -- ============================ --
 -- A release bind reaches a global shortcut as a bare "released" event, so it
 -- gets its own shortcut name; going through IPC here would cost a `qs` spawn.
-bind("SUPER + Super_L", dsp.global("desktop:launcherRelease"), { release = true })
-bind("SUPER + Space",   dsp.global("desktop:launcher"))
+bind("SUPER + Super_L", dsp.global("x-shell:launcherRelease"), { release = true })
+bind("SUPER + Space",   dsp.global("x-shell:launcher"))
 bind("SUPER + B",       dsp.exec_cmd(V.menu))
-bind("SUPER + V",       dsp.global("desktop:clipboard"))
+bind("SUPER + V",       dsp.global("x-shell:clipboard"))
 local airdropd = io.open(os.getenv("HOME") .. "/.local/bin/airdropd", "r")
 if airdropd then
     airdropd:close()
     bind("SUPER + A", dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/airdrop share"))
 end
-bind("SUPER + D",         dsp.exec_cmd("qs -c desktop ipc call summon toggle"))
-bind("SUPER + SHIFT + D", dsp.exec_cmd("qs -c desktop ipc call summon center"))
+bind("SUPER + D",         dsp.exec_cmd("qs -c x-shell ipc call summon toggle"))
+bind("SUPER + SHIFT + D", dsp.exec_cmd("qs -c x-shell ipc call summon center"))
 
-bind("CTRL + ALT + Delete", dsp.global("desktop:session"))
-bind("SUPER + Escape",      dsp.global("desktop:session"))
-bind("CTRL + ALT + C",      dsp.exec_cmd("qs -c desktop ipc call notifs clear"))
-bind("CTRL + ALT + N",      dsp.global("desktop:notifications"))
+bind("CTRL + ALT + Delete", dsp.global("x-shell:session"))
+bind("SUPER + Escape",      dsp.global("x-shell:session"))
+bind("CTRL + ALT + C",      dsp.exec_cmd("qs -c x-shell ipc call notifs clear"))
+bind("CTRL + ALT + N",      dsp.global("x-shell:notifications"))
 
 -- ============================ --
 -- Brightness / Media
 -- ============================ --
-bind("XF86MonBrightnessUp",   dsp.exec_cmd("qs -c desktop ipc call brightness increment || brightnessctl -q s 5%+"), { locked = true })
-bind("XF86MonBrightnessDown", dsp.exec_cmd("qs -c desktop ipc call brightness decrement || brightnessctl -q s 5%-"), { locked = true })
+bind("XF86MonBrightnessUp",   dsp.exec_cmd("qs -c x-shell ipc call brightness increment || brightnessctl -q s 5%+"), { locked = true })
+bind("XF86MonBrightnessDown", dsp.exec_cmd("qs -c x-shell ipc call brightness decrement || brightnessctl -q s 5%-"), { locked = true })
 
-bind("XF86AudioPlay",  dsp.exec_cmd("qs -c desktop ipc call media playPause"), { locked = true })
-bind("XF86AudioPause", dsp.exec_cmd("qs -c desktop ipc call media playPause"), { locked = true })
-bind("XF86AudioNext",  dsp.exec_cmd("qs -c desktop ipc call media next"),      { locked = true })
-bind("XF86AudioPrev",  dsp.exec_cmd("qs -c desktop ipc call media previous"),  { locked = true })
-bind("XF86AudioStop",  dsp.exec_cmd("qs -c desktop ipc call media stop"),      { locked = true })
-bind("ALT + XF86AudioPlay", dsp.global("desktop:audio"))
+bind("XF86AudioPlay",  dsp.exec_cmd("qs -c x-shell ipc call media playPause"), { locked = true })
+bind("XF86AudioPause", dsp.exec_cmd("qs -c x-shell ipc call media playPause"), { locked = true })
+bind("XF86AudioNext",  dsp.exec_cmd("qs -c x-shell ipc call media next"),      { locked = true })
+bind("XF86AudioPrev",  dsp.exec_cmd("qs -c x-shell ipc call media previous"),  { locked = true })
+bind("XF86AudioStop",  dsp.exec_cmd("qs -c x-shell ipc call media stop"),      { locked = true })
+bind("ALT + XF86AudioPlay", dsp.global("x-shell:audio"))
 
 bind("SUPER + ALT + H", function() HDR.toggle() end)  -- focused monitor; see hdr.lua
 
@@ -76,8 +76,8 @@ bind("CTRL + SUPER + SHIFT + W",     function() KGrid.switch_activity("W", true)
 bind("CTRL + SUPER + SHIFT + E",     function() KGrid.switch_activity("E", true) end)
     
 -- Overview
-bind("SUPER + Tab", dsp.global("desktop:overview"))
-bind("SUPER + G",   dsp.global("desktop:dashboard"))
+bind("SUPER + Tab", dsp.global("x-shell:overview"))
+bind("SUPER + G",   dsp.global("x-shell:dashboard"))
 -- quickvoice (SUPER + S) is machine-specific — lives in local.lua
 
 -- Workspace movement within the current activity grid
@@ -201,10 +201,10 @@ bind("SUPER + E",       dsp.exec_cmd("nautilus --new-window"))
 -- ============================ --
 -- The shell's frozen-frame picker is preferred; slurp is the fallback.
 local screenshot_dir = os.getenv("HOME") .. "/Pictures/Screenshots"
-local region_to_satty = 'qs -c desktop ipc call screenshot region || (mkdir -p "' .. screenshot_dir .. '" && '
+local region_to_satty = 'qs -c x-shell ipc call screenshot region || (mkdir -p "' .. screenshot_dir .. '" && '
     .. 'grim -g "$(slurp)" - | satty -f - -o "' .. screenshot_dir
     .. '/%Y%m%d-%H%M%S.png" --copy-command wl-copy --early-exit all)'
-local region_to_clipboard = 'qs -c desktop ipc call screenshot regionCopy || (grim -g "$(slurp)" - | wl-copy)'
+local region_to_clipboard = 'qs -c x-shell ipc call screenshot regionCopy || (grim -g "$(slurp)" - | wl-copy)'
 bind("Print",                   dsp.exec_cmd(region_to_satty), { locked = true })
 bind("SUPER + SHIFT + S",       dsp.exec_cmd(region_to_satty))                    -- region -> satty
 bind("SUPER + Print",           dsp.exec_cmd("hyprshot -m window"))               -- window capture
@@ -222,9 +222,9 @@ bind("XF86AudioLowerVolume", dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
 -- ============================ --
 -- Power / lock
 -- ============================ --
-bind("CTRL + SHIFT + ALT + Delete", dsp.global("desktop:session"))
+bind("CTRL + SHIFT + ALT + Delete", dsp.global("x-shell:session"))
 -- the shell's lock; hyprlock only when the shell is not running
-local lock_cmd = "qs -c desktop ipc call lock lock 2>/dev/null || pidof hyprlock || hyprlock"
+local lock_cmd = "qs -c x-shell ipc call lock lock 2>/dev/null || pidof hyprlock || hyprlock"
 bind("SUPER + L",                   dsp.exec_cmd(lock_cmd))
 bind("SUPER + SHIFT + L",           dsp.exec_cmd(lock_cmd))
 bind("CTRL + SUPER + SHIFT + L",

@@ -106,7 +106,7 @@ set_wallpaper() {
     # tell the desktop shell to redraw its background layer (no-op until the
     # new shell exists; hyprpaper is the optional fallback)
     if command -v qs >/dev/null; then
-        qs -c desktop ipc call wallpaper set "$wall" >/dev/null 2>&1 || true
+        qs -c x-shell ipc call wallpaper set "$wall" >/dev/null 2>&1 || true
     fi
     if pgrep -x hyprpaper >/dev/null; then
         hyprctl hyprpaper reload ",$wall" >/dev/null 2>&1 || true
