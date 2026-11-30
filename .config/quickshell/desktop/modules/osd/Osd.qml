@@ -153,6 +153,7 @@ Item {
                     text: root.muted ? "MUTED" : root.kind === "volume" ? "VOLUME" : root.kind === "mic" ? "INPUT" : root.kind === "brightness" ? "BRIGHTNESS" : root.label
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 2
                     text: root.muted ? "靜音" : root.kind === "volume" ? "音量" : root.kind === "mic" ? "麥克風" : root.kind === "brightness" ? "亮度" : ""
                     color: Tokens.mute

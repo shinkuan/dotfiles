@@ -40,6 +40,7 @@ Item {
                 text: chk.title
             }
             Txt {
+                visible: Tokens.zh
                 y: -1
                 text: chk.zh
                 color: Tokens.mute

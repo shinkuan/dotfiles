@@ -92,6 +92,7 @@ Item {
             font.letterSpacing: 1.3
         }
         Txt {
+            visible: Tokens.zh
             anchors.verticalCenter: parent.verticalCenter
             text: root.zh
             color: root.fgDim

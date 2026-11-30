@@ -459,6 +459,7 @@ PanelWindow {
                     text: "DECK"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 2
                     text: "總控"
                     color: Tokens.mute
@@ -604,7 +605,7 @@ PanelWindow {
             }
             NavButton {
                 anchors.bottom: parent.bottom
-                text: "DASHBOARD · 儀表板"
+                text: Tokens.bi("DASHBOARD", "儀表板")
                 hint: "⇧←"
                 onClicked: root.go("dashboard")
             }
@@ -629,7 +630,7 @@ PanelWindow {
             }
             NavButton {
                 anchors.bottom: parent.bottom
-                text: "SETTINGS · 設定"
+                text: Tokens.bi("SETTINGS", "設定")
                 hint: "⇧→"
                 onClicked: root.go("settings")
             }
@@ -760,6 +761,7 @@ PanelWindow {
                 text: parent.parent.tag
             }
             Txt {
+                visible: Tokens.zh
                 y: 2
                 text: parent.parent.zh
                 color: Tokens.mute

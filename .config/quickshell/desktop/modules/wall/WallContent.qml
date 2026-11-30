@@ -217,6 +217,7 @@ Item {
                 text: "ACTIVITY"
             }
             Txt {
+                visible: Tokens.zh
                 text: "活動"
                 color: Tokens.mute
                 font.family: Tokens.cjk

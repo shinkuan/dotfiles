@@ -116,6 +116,7 @@ Item {
                 text: "DASHBOARD"
             }
             Txt {
+                visible: Tokens.zh
                 y: 2
                 text: "儀表板"
                 color: Tokens.mute
@@ -358,7 +359,7 @@ Item {
             Lbl {
                 visible: agenda.today.length === 0
                 anchors.centerIn: parent
-                text: "NOTHING TODAY · 今日無行程"
+                text: Tokens.bi("NOTHING TODAY", "今日無行程")
             }
         }
 
@@ -373,7 +374,7 @@ Item {
             Lbl {
                 visible: Calendar.todos.length === 0
                 topPadding: 12
-                text: "NO TASKS · 沒有待辦"
+                text: Tokens.bi("NO TASKS", "沒有待辦")
             }
             Repeater {
                 model: Calendar.todos.slice(0, 5)
@@ -829,6 +830,7 @@ Item {
                 font.letterSpacing: 1.9
             }
             Txt {
+                visible: Tokens.zh
                 anchors.right: parent.right
                 text: parent.parent.zh
                 color: Tokens.invMute
@@ -989,6 +991,7 @@ Item {
                 text: parent.parent.en
             }
             Txt {
+                visible: Tokens.zh
                 y: -1
                 text: parent.parent.zh
                 color: Tokens.mute

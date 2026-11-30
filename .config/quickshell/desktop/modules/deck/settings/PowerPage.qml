@@ -110,6 +110,7 @@ Item {
                                 font.letterSpacing: 1.5
                             }
                             Txt {
+                                visible: Tokens.zh
                                 text: prof.modelData[3]
                                 color: prof.cur ? Tokens.invMute : Tokens.mute
                                 font.family: Tokens.cjk
@@ -174,6 +175,7 @@ Item {
                         font.letterSpacing: 2
                     }
                     Txt {
+                        visible: Tokens.zh
                         anchors.right: parent.right
                         anchors.rightMargin: 22
                         anchors.verticalCenter: parent.verticalCenter

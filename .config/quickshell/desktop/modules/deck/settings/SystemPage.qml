@@ -55,7 +55,7 @@ Item {
             width: (parent.width - 48) * 0.5
 
             Lbl {
-                text: "NODE · 節點"
+                text: Tokens.bi("NODE", "節點")
             }
             Txt {
                 topPadding: 4

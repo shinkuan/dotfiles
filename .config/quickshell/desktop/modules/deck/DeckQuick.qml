@@ -83,6 +83,7 @@ Item {
                             font.letterSpacing: 0.8
                         }
                         Txt {
+                            visible: Tokens.zh
                             y: 2
                             text: parent.parent.modelData.zh
                             color: parent.parent.modelData.on ? Tokens.invMute : Tokens.mute
@@ -131,8 +132,8 @@ Item {
                 required property var modelData
 
                 width: root.width
-                title: "BRIGHTNESS"
-                zh: modelData.name
+                title: `BRIGHTNESS · ${modelData.name}`
+                zh: "亮度"
                 value: modelData.value
                 onPicked: v => Brightness.set(modelData.name, v)
             }
@@ -152,6 +153,7 @@ Item {
                     text: "APPEARANCE"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: -1
                     text: "外觀"
                     color: Tokens.mute

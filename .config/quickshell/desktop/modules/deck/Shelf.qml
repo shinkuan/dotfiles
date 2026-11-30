@@ -353,7 +353,7 @@ Item {
 
             Lbl {
                 anchors.centerIn: parent
-                text: "NO MATCH · 查無結果"
+                text: Tokens.bi("NO MATCH", "查無結果")
             }
         }
     }

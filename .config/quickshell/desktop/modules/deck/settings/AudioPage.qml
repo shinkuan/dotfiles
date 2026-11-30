@@ -143,7 +143,7 @@ Item {
         Lbl {
             visible: Audio.streams.length === 0
             y: 70
-            text: "NO APPLICATION IS PLAYING · 目前沒有應用程式在出聲"
+            text: Tokens.bi("NO APPLICATION IS PLAYING", "目前沒有應用程式在出聲")
         }
         Row {
             y: 60

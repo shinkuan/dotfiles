@@ -100,6 +100,7 @@ Item {
                     font.letterSpacing: 1.1
                 }
                 Txt {
+                    visible: Tokens.zh
                     x: 172
                     anchors.verticalCenter: parent.verticalCenter
                     text: parent.modelData[1]
@@ -230,6 +231,7 @@ Item {
                 text: parent.parent.en
             }
             Txt {
+                visible: Tokens.zh
                 y: -1
                 text: parent.parent.zh
                 color: Tokens.mute

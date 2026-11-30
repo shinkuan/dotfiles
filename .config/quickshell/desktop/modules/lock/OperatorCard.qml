@@ -33,7 +33,7 @@ Rectangle {
         case "denied":
             return lock.message;
         case "opening":
-            return "ACCESS GRANTED · 存取允許";
+            return Tokens.bi("ACCESS GRANTED", "存取允許");
         case "ready":
             if (lock.message !== "")
                 return lock.message;
@@ -81,6 +81,7 @@ Rectangle {
                     text: "OPERATOR"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 2
                     text: "操作者"
                     color: Tokens.mute
@@ -212,6 +213,7 @@ Rectangle {
                     text: "AUTHORIZATION KEY"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: -1
                     text: "授權金鑰"
                     color: Tokens.mute

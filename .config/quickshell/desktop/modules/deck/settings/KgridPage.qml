@@ -139,7 +139,7 @@ Item {
                     Lbl {
                         y: 10
                         width: 160
-                        text: "LINGER · 停留"
+                        text: Tokens.bi("LINGER", "停留")
                     }
                     Repeater {
                         model: [[150, "150 MS"], [250, "250 MS"], [500, "500 MS"], [1000, "1 S"]]

@@ -218,6 +218,7 @@ WlSessionLockSurface {
                         text: "SESSION SEALED"
                     }
                     Txt {
+                        visible: Tokens.zh
                         y: 2
                         text: "工作階段已封存"
                         color: Tokens.mute
@@ -337,6 +338,7 @@ WlSessionLockSurface {
                             color: Tokens.warn
                         }
                         Txt {
+                            visible: Tokens.zh
                             y: 2
                             text: "安全例外"
                             color: Tokens.alpha(Tokens.warnFg, 0.62)
@@ -361,6 +363,7 @@ WlSessionLockSurface {
                         lineHeight: 0.9
                     }
                     Txt {
+                        visible: Tokens.zh
                         topPadding: 30
                         text: "拒絕存取 · 授權金鑰不符"
                         color: Tokens.warnFg

@@ -295,7 +295,7 @@ Singleton {
     }
 
     function modeRows(q: string): list<var> {
-        return lookRows(q, "mode", [["paper", "Light · 紙"], ["ink", "Dark · 墨"]], "contrast");
+        return lookRows(q, "mode", [["paper", Tokens.bi("Light", "紙")], ["ink", Tokens.bi("Dark", "墨")]], "contrast");
     }
 
     function accentRows(q: string): list<var> {

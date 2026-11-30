@@ -260,7 +260,7 @@ Item {
 
         Section {
             no: "01"
-            title: "STATUS · 狀態"
+            title: Tokens.bi("STATUS", "狀態")
             opacity: root.fade(2)
         }
 
@@ -326,7 +326,7 @@ Item {
 
         Section {
             no: "02"
-            title: "SYSTEM · 系統"
+            title: Tokens.bi("SYSTEM", "系統")
             opacity: root.fade(10)
         }
 

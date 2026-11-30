@@ -245,6 +245,7 @@ Item {
                     text: "OVERVIEW"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 2
                     text: "總覽"
                     color: Tokens.mute

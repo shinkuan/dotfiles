@@ -26,6 +26,7 @@ Item {
             text: level.title
         }
         Lbl {
+            visible: Tokens.zh && level.zh !== ""
             text: level.zh
         }
     }

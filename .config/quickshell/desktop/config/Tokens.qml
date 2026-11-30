@@ -9,6 +9,13 @@ Singleton {
     id: root
 
     readonly property bool ink: Config.appearance.mode === "ink"
+    // the Chinese annotations: shown only when appearance.zh is on
+    readonly property bool zh: Config.appearance.zh
+
+    // a label with its annotation, "EN · 中文", or the English alone
+    function bi(en: string, cn: string): string {
+        return zh && cn ? `${en} · ${cn}` : en;
+    }
 
     readonly property color bg: ink ? "#0c0d0f" : "#e4e2dd"
     readonly property color surface: ink ? "#141518" : "#edebe7"

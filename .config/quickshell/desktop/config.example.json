@@ -3,8 +3,9 @@
         "scale": 0.8
     },
     "appearance": {
+        "opacity": 1,
         "style": "lab",
-        "opacity": 1
+        "zh": false
     },
     "bar": {
         "autoHide": true,

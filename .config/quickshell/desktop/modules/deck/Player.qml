@@ -83,6 +83,7 @@ Item {
                 text: "PLAYER"
             }
             Txt {
+                visible: Tokens.zh
                 y: 2
                 text: "播放器"
                 color: Tokens.mute
@@ -166,7 +167,7 @@ Item {
             }
             Lbl {
                 y: -28
-                text: "COVER · 封面"
+                text: Tokens.bi("COVER", "封面")
             }
         }
 
@@ -331,6 +332,7 @@ Item {
                     text: "LYRICS"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: -1
                     text: "歌詞"
                     color: Tokens.mute
@@ -479,11 +481,15 @@ Item {
                         strong: true
                         text: Lyrics.state === "off" ? "LYRICS ARE OFF" : "NO SYNCED LYRICS"
                     }
+                    // the switch to turn them back on is worth saying in any language
                     Txt {
+                        readonly property bool off: Lyrics.state === "off"
+
+                        visible: off || Tokens.zh
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Lyrics.state === "off" ? "config.json · player.lyrics" : "LRCLIB 查無此曲的同步歌詞"
+                        text: off ? "config.json · player.lyrics" : "LRCLIB 查無此曲的同步歌詞"
                         color: Tokens.mute
-                        font.family: Tokens.cjk
+                        font.family: off ? Tokens.mono : Tokens.cjk
                         font.pixelSize: 12
                     }
                 }
@@ -505,7 +511,7 @@ Item {
             Lbl {
                 anchors.verticalCenter: parent.verticalCenter
                 strong: true
-                text: "PLAYERS · 播放來源"
+                text: Tokens.bi("PLAYERS", "播放來源")
             }
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -557,7 +563,7 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10
                 strong: true
-                text: "SIGNAL PATH · 訊號路徑"
+                text: Tokens.bi("SIGNAL PATH", "訊號路徑")
             }
             Rectangle {
                 anchors.bottom: parent.bottom

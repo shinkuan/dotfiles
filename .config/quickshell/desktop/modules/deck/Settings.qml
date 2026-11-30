@@ -69,6 +69,7 @@ Item {
                     text: "SETTINGS"
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 2
                     text: "設定"
                     color: Tokens.mute
@@ -143,6 +144,7 @@ Item {
                     font.letterSpacing: 1.5
                 }
                 Txt {
+                    visible: Tokens.zh
                     anchors.right: parent.right
                     anchors.rightMargin: 50
                     anchors.verticalCenter: parent.verticalCenter
@@ -219,6 +221,7 @@ Item {
                     font.letterSpacing: 2
                 }
                 Txt {
+                    visible: Tokens.zh
                     y: 10
                     text: root.sections[root.sel][3]
                     color: Tokens.mute

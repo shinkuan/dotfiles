@@ -320,7 +320,7 @@ Item {
                 spacing: 12
 
                 Lbl {
-                    text: "ACTIVITY · 切換活動"
+                    text: Tokens.bi("ACTIVITY", "切換活動")
                     color: Tokens.invMute
                 }
                 Row {

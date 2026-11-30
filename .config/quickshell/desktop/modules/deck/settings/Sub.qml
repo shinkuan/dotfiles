@@ -25,6 +25,7 @@ Item {
             text: parent.parent.en
         }
         Txt {
+            visible: Tokens.zh
             y: -1
             text: parent.parent.zh
             color: Tokens.mute

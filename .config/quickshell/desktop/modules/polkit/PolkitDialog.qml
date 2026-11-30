@@ -140,6 +140,7 @@ PanelWindow {
                             color: Tokens.warn
                         }
                         Txt {
+                            visible: Tokens.zh
                             y: 2
                             text: "需要授權"
                             color: Tokens.alpha(Tokens.warnFg, 0.62)
@@ -175,6 +176,7 @@ PanelWindow {
                     maximumLineCount: 3
                 }
                 Txt {
+                    visible: Tokens.zh
                     x: 24
                     topPadding: 8
                     bottomPadding: 22

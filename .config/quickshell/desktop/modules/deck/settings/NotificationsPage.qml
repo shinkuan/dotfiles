@@ -64,7 +64,7 @@ Item {
             Lbl {
                 topPadding: 16
                 bottomPadding: 10
-                text: "NORMAL · 一般"
+                text: Tokens.bi("NORMAL", "一般")
             }
             Choice {
                 options: [[3000, "3 S"], [5000, "5 S"], [8000, "8 S"], [12000, "12 S"], [0, "STAY"]]
@@ -74,7 +74,7 @@ Item {
             Lbl {
                 topPadding: 22
                 bottomPadding: 10
-                text: "CRITICAL · 緊急"
+                text: Tokens.bi("CRITICAL", "緊急")
             }
             Choice {
                 options: [[0, "STAY"], [10000, "10 S"], [30000, "30 S"]]
@@ -183,7 +183,7 @@ Item {
             }
             Lbl {
                 bottomPadding: 10
-                text: "BY APPLICATION · 依來源"
+                text: Tokens.bi("BY APPLICATION", "依來源")
             }
             Repeater {
                 model: root.byApp
@@ -222,7 +222,7 @@ Item {
             }
             Lbl {
                 bottomPadding: 6
-                text: "LATEST · 最近"
+                text: Tokens.bi("LATEST", "最近")
             }
             Repeater {
                 model: Notifs.list.slice(0, 8)

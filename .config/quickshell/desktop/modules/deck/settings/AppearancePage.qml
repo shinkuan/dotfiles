@@ -96,6 +96,7 @@ Item {
                             font.letterSpacing: 3
                         }
                         Txt {
+                            visible: Tokens.zh
                             y: 3
                             text: mode.modelData[4]
                             color: Tokens.alpha(mode.modelData[2], 0.6)
@@ -269,6 +270,14 @@ Item {
                 }
                 Check {
                     width: parent.width
+                    title: "CHINESE ANNOTATIONS"
+                    zh: "中文註釋"
+                    note: "THE TRADITIONAL CHINESE NEXT TO THE LABELS"
+                    on: Config.appearance.zh
+                    onToggled: Config.setValue("appearance", "zh", !Config.appearance.zh)
+                }
+                Check {
+                    width: parent.width
                     title: "DESK CLOCK"
                     zh: "桌面時鐘"
                     note: "THE LARGE CLOCK ON THE WALLPAPER"
@@ -278,8 +287,8 @@ Item {
             }
             Level {
                 width: (parent.width - 48) / 2
-                title: "MOTION"
-                zh: "動畫速度 · 0 = 關"
+                title: "MOTION · 0 = OFF"
+                zh: "動畫速度"
                 readout: Config.animSpeed.toFixed(1)
                 segments: 20
                 value: Config.animSpeed / 2

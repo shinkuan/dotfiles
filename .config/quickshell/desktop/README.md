@@ -144,6 +144,7 @@ CalDAV url and username); `config.example.json` is the tracked default and
 |---|---|
 | `appearance.style` | `lab` (default) — the design the rail, deck, stations, OSD, lock and notifications are drawn in. The older values (`rim`, `ledger`, `capsule`, `signal`, `poster`, `frame`, `classic`) are still accepted but only change the parts built on `config/Theme.qml` (popouts, summon) |
 | `appearance.mode`, `appearance.accent`, `appearance.type`, `appearance.glyph` | `paper` / `ink`; `lime`, `cyan`, `magenta`, `amber`, `violet`; `geometric` (Montserrat + JetBrains Mono), `industrial` (IBM Plex Sans Condensed + Plex Mono), `technical` (Chakra Petch + JetBrains Mono; falls back to Plex when not installed); the activity letter on the wallpaper. All four are on the settings station's APPEARANCE page and on `theme mode/accent/type` |
+| `appearance.zh` | the Traditional Chinese annotations next to the labels (`DASHBOARD · 儀表板`); off by default, on the APPEARANCE page |
 | `appearance.opacity` | panel alpha multiplier (default `1`) for the Theme-built panels (popouts, summon); below 1 the Hyprland blur shows through. The `desktop-*` layerrules in `hypr/hyprland/rules.lua` only blur pixels above alpha 0.5, so keep it above that |
 | `animation.scale` | multiplier for all animation durations |
 | `border.thickness` / `border.rounding` | hover ring width; corner rounding of the bar |

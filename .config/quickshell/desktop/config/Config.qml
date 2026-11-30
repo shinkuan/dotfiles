@@ -121,6 +121,7 @@ Singleton {
                 property string accent: "lime"  // lime | cyan | magenta | amber | violet
                 property string type: "geometric"   // geometric | industrial | technical
                 property bool glyph: true       // the activity letter drawn on the wallpaper
+                property bool zh: false         // the Traditional Chinese annotations next to the labels
             }
             property JsonObject animation: JsonObject {
                 property real scale: 0.8
