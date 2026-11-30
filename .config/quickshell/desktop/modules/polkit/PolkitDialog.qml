@@ -1,27 +1,33 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Services.Polkit
 import "../../config"
 import "../../services"
-import "../../components"
+import "../../ui"
 
-// Authentication prompt for the shell's polkit agent, on the focused monitor.
+// The polkit agent's prompt as the WARNING act: every monitor goes black and
+// orange, the focused one carries the dialog. The key is typed into a hidden
+// field and shown as cells; the field keeps IME and editing behaviour.
 PanelWindow {
     id: root
 
+    property var flow: Polkit.flow
+    property bool shown: Polkit.active
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.screen)
-    readonly property bool active: Polkit.active && (monitor?.focused ?? false)
-    readonly property AuthFlow flow: Polkit.flow
+    readonly property bool focused: monitor?.focused ?? false
+    readonly property int cells: 20
 
-    visible: active
+    function p2(n: int): string {
+        return String(n).padStart(2, "0");
+    }
+
+    visible: shown || act.visible
     WlrLayershell.namespace: "desktop-polkit"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    color: Colours.alpha(Colours.scrim, 0.4)
+    WlrLayershell.keyboardFocus: shown && focused ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    color: "transparent"
 
     anchors {
         top: true
@@ -30,10 +36,16 @@ PanelWindow {
         right: true
     }
 
-    onActiveChanged: {
-        if (active) {
+    // the dialog lives on whichever monitor is focused while it is up
+    readonly property bool here: shown && focused
+
+    onHereChanged: {
+        if (here) {
             input.text = "";
             input.forceActiveFocus();
+            dialog.show(320);
+        } else {
+            dialog.progress = 0;
         }
     }
 
@@ -46,151 +58,328 @@ PanelWindow {
                 input.forceActiveFocus();
             }
         }
+
+        function onSupplementaryMessageChanged(): void {
+            if (root.flow.supplementaryIsError)
+                flash.cut(2);
+        }
     }
 
-    Surface {
-        anchors.centerIn: parent
-        width: 440
-        height: column.implicitHeight + 48
+    WarningAct {
+        id: act
 
-        ColumnLayout {
-            id: column
+        shown: root.shown
+        code: "POLKIT · AUTHENTICATION AGENT · ORG.FREEDESKTOP.POLICYKIT1"
+        word: "AUTHORIZE"
 
-            anchors.fill: parent
-            anchors.margins: 24
-            spacing: 14
+        Column {
+            visible: !root.focused
+            anchors.centerIn: parent
+            spacing: 22
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 14
-
-                Rectangle {
-                    width: 48
-                    height: 48
-                    radius: 24
-                    color: Colours.alpha(Theme.accent, 0.15)
-
-                    MaterialIcon {
-                        anchors.centerIn: parent
-                        text: "lock"
-                        color: Theme.accent
-                        fill: true
-                        font.pixelSize: Config.iconSize + 4
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: "Authentication required"
-                        font.pixelSize: Config.fontSize + 3
-                        font.weight: Font.DemiBold
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: root.flow?.message ?? ""
-                        color: Colours.surfaceVariantText
-                        wrapMode: Text.Wrap
-                    }
-                }
+            Txt {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "AUTHORIZATION PENDING"
+                color: Tokens.warnFg
+                font.family: Tokens.display
+                font.weight: Tokens.heavy
+                font.pixelSize: 96
             }
-
-            StyledText {
-                Layout.fillWidth: true
-                visible: (root.flow?.actionId ?? "") !== ""
-                text: root.flow?.actionId ?? ""
-                color: Colours.outline
-                font.family: Config.fontFamilyMono
-                font.pixelSize: Config.fontSize - 2
-                elide: Text.ElideMiddle
+            Lbl {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: `DIALOG ON ${Hyprland.focusedMonitor?.name ?? ""} · ${root.flow?.actionId ?? ""}`
+                color: Tokens.alpha(Tokens.warnFg, 0.55)
             }
+        }
 
-            Flow {
-                Layout.fillWidth: true
-                visible: (root.flow?.identities.length ?? 0) > 1
-                spacing: 6
+        Wipe {
+            id: dialog
 
-                Repeater {
-                    model: root.flow?.identities ?? []
-
-                    Chip {
-                        required property var modelData
-
-                        icon: "person"
-                        text: modelData.displayName ?? modelData.name ?? String(modelData)
-                        checked: root.flow.selectedIdentity === modelData
-                        onClicked: root.flow.selectedIdentity = modelData
-                    }
-                }
-            }
+            visible: root.here
+            dir: "down"
+            progress: 0
+            anchors.centerIn: parent
+            width: 920
+            height: body.height
 
             Rectangle {
-                Layout.fillWidth: true
-                height: 42
-                radius: Theme.capsule ? 21 : Theme.radiusItem
-                color: Theme.field
-                border.width: input.activeFocus ? (Theme.outlined ? 1 : 2) : Theme.outlined ? 1 : 0
-                border.color: input.activeFocus ? Theme.accent : Colours.outlineVariant
+                anchors.fill: parent
+                color: "#121214"
+                border.width: 1
+                border.color: Tokens.warn
 
-                TextInput {
+                Corners {
+                    inset: -6
+                    len: 18
+                    color: Tokens.warn
+                }
+                Flash {
+                    id: flash
 
-                    renderType: Text.NativeRendering
-                    id: input
+                    color: Tokens.warn
+                }
+            }
 
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: Colours.surfaceText
-                    font.family: Config.fontFamily
-                    font.pixelSize: Config.fontSize + 1
-                    echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
-                    enabled: root.flow?.isResponseRequired ?? false
-                    onAccepted: root.flow.submit(text)
-                    Keys.onEscapePressed: root.flow.cancelAuthenticationRequest()
+            Column {
+                id: body
 
-                    StyledText {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        visible: !input.text
-                        text: root.flow?.inputPrompt || "Password"
-                        color: Colours.outline
+                width: parent.width
+
+                Item {
+                    width: parent.width
+                    height: 52
+
+                    Row {
+                        x: 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 12
+
+                        Tag {
+                            text: "AUTHORIZATION REQUIRED"
+                            accent: true
+                            color: Tokens.warn
+                        }
+                        Txt {
+                            y: 2
+                            text: "需要授權"
+                            color: Tokens.alpha(Tokens.warnFg, 0.62)
+                            font.family: Tokens.cjk
+                            font.pixelSize: 11
+                        }
+                    }
+                    Lbl {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "POLKIT-1"
+                        color: Tokens.alpha(Tokens.warnFg, 0.55)
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 1
+                        color: Tokens.alpha(Tokens.warn, 0.4)
+                    }
+                }
+
+                Txt {
+                    x: 24
+                    width: parent.width - 48
+                    topPadding: 28
+                    text: root.flow?.message || "An application wants elevated privileges."
+                    color: Tokens.warnFg
+                    font.family: Tokens.display
+                    font.weight: Tokens.bold
+                    font.pixelSize: 30
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                }
+                Txt {
+                    x: 24
+                    topPadding: 8
+                    bottomPadding: 22
+                    text: "應用程式要求以管理員權限執行下列操作。"
+                    color: Tokens.alpha(Tokens.warnFg, 0.55)
+                    font.family: Tokens.cjk
+                    font.pixelSize: 15
+                }
+
+                Repeater {
+                    model: [["ACTION", root.flow?.actionId ?? ""], ["IDENTITY", root.flow?.selectedIdentity?.displayName ?? root.flow?.selectedIdentity?.name ?? Sys.user]]
+
+                    Item {
+                        required property var modelData
+                        required property int index
+
+                        x: 24
+                        width: body.width - 48
+                        height: 46
+
+                        Rectangle {
+                            visible: parent.index === 0
+                            width: parent.width
+                            height: 1
+                            color: Tokens.alpha(Tokens.warnFg, 0.14)
+                        }
+                        Lbl {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: parent.modelData[0]
+                            color: Tokens.alpha(Tokens.warnFg, 0.55)
+                        }
+                        Txt {
+                            x: 190
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 190
+                            text: parent.modelData[1]
+                            color: Tokens.warnFg
+                            font.family: Tokens.mono
+                            font.pixelSize: 14
+                            elide: Text.ElideMiddle
+                        }
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            height: 1
+                            color: Tokens.alpha(Tokens.warnFg, 0.1)
+                        }
+                    }
+                }
+
+                // more than one identity may answer (wheel members): pick one
+                Row {
+                    visible: (root.flow?.identities.length ?? 0) > 1
+                    x: 24
+                    topPadding: 14
+                    spacing: 8
+
+                    Repeater {
+                        model: root.flow?.identities ?? []
+
+                        WarnButton {
+                            required property var modelData
+
+                            text: (modelData.displayName ?? modelData.name ?? String(modelData)).toUpperCase()
+                            on: root.flow.selectedIdentity === modelData
+                            onClicked: root.flow.selectedIdentity = modelData
+                        }
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 118
+
+                    Lbl {
+                        x: 24
+                        y: 28
+                        text: root.flow?.inputPrompt || `PASSWORD FOR ${Sys.user.toUpperCase()}`
+                        color: Tokens.alpha(Tokens.warnFg, 0.55)
+                    }
+                    Lbl {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 24
+                        y: 28
+                        text: `${root.p2(input.text.length)} CHAR`
+                        color: Tokens.alpha(Tokens.warnFg, 0.55)
+                    }
+                    Row {
+                        x: 24
+                        y: 48
+                        spacing: 4
+
+                        Repeater {
+                            model: root.cells
+
+                            Rectangle {
+                                required property int index
+                                readonly property int n: input.text.length
+                                readonly property bool filled: index < Math.min(n, root.cells)
+                                readonly property bool caret: index === n && (root.flow?.isResponseRequired ?? false)
+
+                                width: (920 - 48 - (root.cells - 1) * 4) / root.cells
+                                height: 38
+                                color: filled ? Tokens.warnFg : caret ? Tokens.warn : "transparent"
+                                border.width: filled || caret ? 0 : 1
+                                border.color: Tokens.alpha(Tokens.warnFg, 0.26)
+                            }
+                        }
+                    }
+                    Row {
+                        x: 24
+                        y: 100
+                        spacing: 10
+
+                        Rectangle {
+                            y: 3
+                            width: 6
+                            height: 6
+                            color: Tokens.warn
+                        }
+                        Lbl {
+                            text: (root.flow?.supplementaryMessage ?? "") !== "" ? root.flow.supplementaryMessage : input.text.length ? "INPUT" : "AWAITING INPUT"
+                            color: root.flow?.supplementaryIsError ? Tokens.warn : Tokens.warnFg
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    TextInput {
+                        id: input
+
+                        width: 0
+                        height: 0
+                        opacity: 0
+                        echoMode: root.flow?.responseVisible ? TextInput.Normal : TextInput.Password
+                        enabled: root.flow?.isResponseRequired ?? false
+                        onAccepted: root.flow.submit(text)
+                        Keys.onEscapePressed: root.flow.cancelAuthenticationRequest()
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 76
+
+                    Rectangle {
+                        y: 6
+                        width: parent.width
+                        height: 1
+                        color: Tokens.alpha(Tokens.warn, 0.4)
+                    }
+                    Lbl {
+                        x: 24
+                        y: 34
+                        text: "⏎ AUTHENTICATE · ESC CANCEL"
+                        color: Tokens.alpha(Tokens.warnFg, 0.55)
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 24
+                        y: 26
+                        spacing: 10
+
+                        WarnButton {
+                            text: "CANCEL"
+                            onClicked: root.flow.cancelAuthenticationRequest()
+                        }
+                        WarnButton {
+                            text: "AUTHENTICATE"
+                            primary: true
+                            onClicked: root.flow.submit(input.text)
+                        }
                     }
                 }
             }
+        }
+    }
 
-            StyledText {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.flow?.supplementaryMessage ?? ""
-                color: root.flow?.supplementaryIsError ? Colours.error : Colours.surfaceVariantText
-                wrapMode: Text.Wrap
-            }
+    component WarnButton: Rectangle {
+        id: btn
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
+        property string text
+        property bool primary: false
+        property bool on: false
+        signal clicked
 
-                Item {
-                    Layout.fillWidth: true
-                }
+        width: label.implicitWidth + 24
+        height: 30
+        color: primary ? (hov.hovered ? Tokens.warnFg : Tokens.warn) : on || hov.hovered ? Tokens.warnFg : "transparent"
+        border.width: primary || on || hov.hovered ? 0 : 1
+        border.color: Tokens.alpha(Tokens.warnFg, 0.5)
 
-                Chip {
-                    text: "Cancel"
-                    onClicked: root.flow.cancelAuthenticationRequest()
-                }
+        Lbl {
+            id: label
 
-                Chip {
-                    icon: "check"
-                    text: "Authenticate"
-                    checked: true
-                    onClicked: root.flow.submit(input.text)
-                }
-            }
+            anchors.centerIn: parent
+            text: btn.text
+            color: btn.primary || btn.on || hov.hovered ? "#111214" : Tokens.warnFg
+            font.weight: Font.DemiBold
+        }
+        HoverHandler {
+            id: hov
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: btn.clicked()
         }
     }
 }
