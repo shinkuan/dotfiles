@@ -6,6 +6,7 @@ import Quickshell.Services.Notifications
 import "../../config"
 import "../../services"
 import "../../components"
+import "../../ui"
 
 // One notification. `compact` is the history rendering (no reply field,
 // smaller image); popups allow swipe-right and middle-click to dismiss.
@@ -27,10 +28,37 @@ Surface {
     implicitHeight: column.implicitHeight + 24
     radius: inset ? Theme.radiusTile : Math.max(Theme.radius - 4, Theme.radiusItem)
     shadow: !inset
-    // critical mixes on an opaque base: translucent panels would wash it out
-    color: critical ? Colours.mix(Colours.surfaceContainerHigh, Colours.errorContainer, 0.35) : inset ? Theme.panelRaised : Theme.panel
-    borderColor: critical ? Colours.alpha(Colours.error, 0.6) : Theme.borderColor
+    // critical mixes on an opaque base: translucent panels would wash it out;
+    // in lab it is the WARNING palette, black and orange
+    readonly property bool warning: critical && Theme.lab
+    readonly property color ink: warning ? Tokens.warnFg : Colours.surfaceText
+    readonly property color inkDim: warning ? Tokens.alpha(Tokens.warnFg, 0.6) : Colours.surfaceVariantText
+    color: warning ? Tokens.warnBg : critical ? Colours.mix(Colours.surfaceContainerHigh, Colours.errorContainer, 0.35) : inset ? Theme.panelRaised : Theme.panel
+    borderColor: warning ? Tokens.warn : critical ? Colours.alpha(Colours.error, 0.6) : Theme.borderColor
     borderWidth: critical ? 1 : Theme.borderWidth
+
+    // hazard stripes along the top of a critical card
+    Item {
+        visible: root.warning
+        width: parent.width
+        height: 8
+        clip: true
+
+        Repeater {
+            model: Math.ceil(root.width / 16) + 2
+
+            Rectangle {
+                required property int index
+
+                x: index * 16 - 16
+                y: -6
+                width: 8
+                height: 20
+                color: Tokens.warn
+                rotation: 45
+            }
+        }
+    }
 
     function timeLabel(t: real): string {
         const d = new Date(t);
@@ -91,16 +119,38 @@ Surface {
             Layout.fillWidth: true
             spacing: 10
 
-            IconImage {
+            Rectangle {
                 readonly property string src: Notifs.iconSource(root.entry)
 
                 visible: src !== ""
-                implicitSize: 20
-                source: src
-                asynchronous: true
+                implicitWidth: 24
+                implicitHeight: 24
+                color: Theme.lab ? (root.warning ? Tokens.warn : Tokens.inv) : "transparent"
+
+                IconImage {
+                    anchors.centerIn: parent
+                    implicitSize: Theme.lab ? 16 : 20
+                    source: parent.src
+                    asynchronous: true
+                }
+            }
+
+            Lbl {
+                visible: Theme.lab
+                Layout.fillWidth: true
+                text: root.entry.appName || "Notification"
+                color: root.ink
+                font.weight: Font.DemiBold
+            }
+
+            Tag {
+                visible: root.warning
+                text: "CRITICAL"
+                color: Tokens.warn
             }
 
             StyledText {
+                visible: !Theme.lab
                 Layout.fillWidth: true
                 text: root.entry.appName || "Notification"
                 color: Colours.surfaceVariantText
@@ -110,8 +160,10 @@ Surface {
 
             StyledText {
                 text: root.timeLabel(root.entry.time)
-                color: Colours.surfaceVariantText
-                font.pixelSize: Config.fontSize - 2
+                color: root.inkDim
+                font.family: Theme.lab ? Tokens.mono : Config.fontFamily
+                font.capitalization: Theme.lab ? Font.AllUppercase : Font.MixedCase
+                font.pixelSize: Theme.lab ? 10 : Config.fontSize - 2
             }
 
             IconButton {
@@ -162,7 +214,10 @@ Surface {
                     Layout.fillWidth: true
                     visible: text !== ""
                     text: root.entry.summary
-                    font.weight: Font.DemiBold
+                    color: root.ink
+                    font.family: Theme.lab ? Tokens.display : Config.fontFamily
+                    font.weight: Theme.lab ? Tokens.bold : Font.DemiBold
+                    font.pixelSize: Theme.lab ? 17 : Config.fontSize
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                 }
@@ -172,7 +227,7 @@ Surface {
                     visible: text !== ""
                     text: root.entry.body
                     textFormat: Text.StyledText
-                    color: Colours.surfaceVariantText
+                    color: root.inkDim
                     wrapMode: Text.Wrap
                     maximumLineCount: root.compact ? 3 : 6
                     linkColor: Theme.accent
