@@ -32,7 +32,8 @@ hl.on("hyprland.start", function()
             .. " XCURSOR_SIZE HYPRCURSOR_SIZE XCURSOR_THEME"
             .. " && systemctl --user restart desktop-shell.service hypridle.service joystick-idle-watch.service"
             .. ' && { [ ! -x "$HOME/.local/bin/airdropd" ] || systemctl --user restart airdropd.service; }')
-        hl.exec_cmd("hyprlock")
+        -- the shell comes up a moment after the session; hyprlock if it never does
+        hl.exec_cmd("sh -c 'for i in $(seq 20); do qs -c desktop ipc call lock lock 2>/dev/null && exit 0; sleep 0.25; done; hyprlock'")
     end
 
     -- Tray applets

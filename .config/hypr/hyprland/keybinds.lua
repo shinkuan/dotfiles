@@ -223,10 +223,12 @@ bind("XF86AudioLowerVolume", dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
 -- Power / lock
 -- ============================ --
 bind("CTRL + SHIFT + ALT + Delete", dsp.global("desktop:session"))
-bind("SUPER + L",                   dsp.exec_cmd("pidof hyprlock || hyprlock"))
-bind("SUPER + SHIFT + L",           dsp.exec_cmd("pidof hyprlock || hyprlock"))
+-- the shell's lock; hyprlock only when the shell is not running
+local lock_cmd = "qs -c desktop ipc call lock lock 2>/dev/null || pidof hyprlock || hyprlock"
+bind("SUPER + L",                   dsp.exec_cmd(lock_cmd))
+bind("SUPER + SHIFT + L",           dsp.exec_cmd(lock_cmd))
 bind("CTRL + SUPER + SHIFT + L",
-        dsp.exec_cmd("sleep 1 && (pidof hyprlock || hyprlock) & sleep 2 && hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'"))
+        dsp.exec_cmd("sleep 1 && (" .. lock_cmd .. ") & sleep 2 && hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'"))
 
 -- ============================ --
 -- Misc utilities

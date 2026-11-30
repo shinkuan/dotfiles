@@ -9,9 +9,9 @@ import "../../services"
 
 // Session lock. Each output is captured first, so the lock opens on the
 // desktop as it was and two doors close over it; unlocking runs the same in
-// reverse and ends on that frame. Only a PAM success unlocks. The locked
-// state survives a shell reload, and Hyprland keeps the session locked if
-// the shell dies (hypridle falls back to hyprlock when the shell is gone).
+// reverse and ends on that frame. Only a PAM success unlocks. Hyprland keeps
+// the session locked if the shell goes away; a marker in XDG_RUNTIME_DIR
+// lets the next shell take the lock back over (allow_session_lock_restore).
 Scope {
     id: root
 
@@ -40,7 +40,6 @@ Scope {
         message = "";
         lockedAt = new Date();
         primary = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
-        persist.locked = true;
         capture.running = true;
         captureTimeout.restart();
     }
@@ -56,6 +55,20 @@ Scope {
         seam = 0;
         ui = 0;
         closeAnim.restart();
+    }
+
+    // a lock that outlived its shell (reload, crash, the restart after
+    // suspend): take it over with the doors already shut
+    function resume(): void {
+        if (lock.locked)
+            return;
+        lockedAt = new Date();
+        primary = Hyprland.focusedMonitor?.name ?? Quickshell.screens[0]?.name ?? "";
+        doors = 1;
+        seam = 1;
+        ui = 1;
+        phase = "ready";
+        lock.locked = true;
     }
 
     function type(text: string): void {
@@ -100,7 +113,6 @@ Scope {
 
     function finish(): void {
         lock.locked = false;
-        persist.locked = false;
         phase = "idle";
         doors = 0;
         ui = 0;
@@ -108,16 +120,11 @@ Scope {
         cleanup.running = true;
     }
 
-    PersistentProperties {
-        id: persist
-
-        property bool locked: false
-        reloadableId: "desktop-lock"
-
-        onLoaded: {
-            if (locked)
-                root.seal();
-        }
+    // present while locked; outlives the process, not the boot
+    FileView {
+        path: `${root.shots}/locked`
+        printErrors: false
+        onLoaded: root.resume()
     }
 
     WlSessionLock {
@@ -159,7 +166,7 @@ Scope {
     Process {
         id: capture
 
-        command: ["sh", "-c", 'mkdir -p "$1" && cd "$1" && shift && for o; do { grim -t ppm -o "$o" "$o.ppm.tmp" 2>/dev/null && mv "$o.ppm.tmp" "$o.ppm"; } & done; wait', "sh", root.shots, ...Array.from(Quickshell.screens).map(s => s.name)]
+        command: ["sh", "-c", 'mkdir -p "$1" && cd "$1" && : > locked && shift && for o; do { grim -t ppm -o "$o" "$o.ppm.tmp" 2>/dev/null && mv "$o.ppm.tmp" "$o.ppm"; } & done; wait', "sh", root.shots, ...Array.from(Quickshell.screens).map(s => s.name)]
         onExited: root.seal()
     }
 
@@ -174,7 +181,7 @@ Scope {
     Process {
         id: cleanup
 
-        command: ["sh", "-c", 'rm -f "$1"/*.ppm', "sh", root.shots]
+        command: ["sh", "-c", 'rm -f "$1"/*.ppm "$1"/locked', "sh", root.shots]
     }
 
     Timer {
