@@ -48,6 +48,7 @@ Item {
     Component.onCompleted: {
         Resources.watchers++;
         Net.refreshAddresses();
+        Calendar.refresh();
         pkgProc.running = true;
         psProc.running = true;
     }

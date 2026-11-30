@@ -1,9 +1,11 @@
 # desktop shell
 
-Self-built quickshell desktop: hidden bar with hover popouts, OSDs,
-notification daemon, launcher, KGrid overview, region screenshot, polkit
-agent and idle inhibitor. Run with `qs -c desktop` (normally via
-`desktop-shell.service`).
+Self-built quickshell desktop in the `lab` style — paper or ink, one accent,
+right angles: a drawn wallpaper, a hidden text rail with hover popouts, the
+deck (the launcher pulls the desktop back into a live card with stations
+around it: dashboard, settings, player with synced lyrics, overview), OSDs,
+notification daemon, session lock, region screenshot, polkit agent and idle
+inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
 
 ## Layout
 
@@ -12,10 +14,17 @@ agent and idle inhibitor. Run with `qs -c desktop` (normally via
   effects are touched once in `Component.onCompleted` so they instantiate.
 - `config/Config.qml` — appearance constants plus `config.json`, hot-loaded
   through a `JsonAdapter` (any key may be omitted; defaults live on the
-  adapter). `config/Theme.qml` turns `appearance.style` into design tokens
-  (panel material, radii, rim light / corner ticks / ruled rows, label face,
-  accent, bar shape); components read `Theme`, never literal shapes.
-  `components/Surface.qml` is the themed panel every popup is built on.
+  adapter); `Config.setValue(section, key, value)` writes one key back.
+  `config/Tokens.qml` is the lab design system: paper/ink colours, the
+  accent presets, the three type presets, motion curves (`Tokens.ease`, no
+  overshoot) and `Tokens.ms()` (scaled by `animation.scale`).
+  `config/Theme.qml` turns `appearance.style` into the older component tokens;
+  in `lab` they map onto `Tokens` (and `Colours.labRole()` maps the M3 roles),
+  so popouts built on `components/Surface.qml` follow the same look.
+- `ui/` — the lab parts: `Txt`, `Lbl` (mono uppercase label; set `size`),
+  `Tag`, `Icon`, `Hairline`, `Corners`, `Hazard`, `Level` (segmented level),
+  `Btn`, `Check`, `KV`, and the motion pieces `Wipe`, `Grow`, `Decode`,
+  `Roll`, `Flash`, `WarningAct`.
 - `components/` — shared widgets: `StyledText`, `MaterialIcon`, `Clickable`,
   `IconButton`, `Toggle`, `Slider`, `ListItem`, `SectionLabel`, `Meter`,
   `Chip`.
@@ -27,19 +36,24 @@ agent and idle inhibitor. Run with `qs -c desktop` (normally via
   per-instance `kgrid.json` written by `kgrid.lua`), `Idle` (inhibitor on
   its own invisible surface), `GameMode` (flag file read by
   `hypr/hyprland/gamemode.lua`; also holds back notification popups),
-  `Notifs`, `Launcher`, `Picker`, `Overview`,
-  `Players` (Mpris), `Polkit`, `Requests` (global shortcuts + IPC), `Hdr`
+  `Notifs`, `Launcher`, `Picker`, `Overview` (also the grid geometry the
+  deck aims at), `Players` (Mpris), `Lyrics` (LRCLIB synced lyrics for the
+  active player, cached per track; created on first use), `Sys` (host,
+  kernel, uptime), `Polkit`, `Requests` (global shortcuts + IPC), `Hdr`
   (per-monitor HDR state from Hyprland's monitor list; the switch is
   `_G.HDR` in `hypr/hyprland/hdr.lua`, which emits the custom event `hdr`
   after each change — used by the quick settings tile and `>hdr`).
-- `modules/background/` — wallpaper layer + `DesktopClock`.
+- `modules/wall/` — the drawn wallpaper (`WallContent`: plain field,
+  decorative lines, the activity glyph, the desk clock) in a background
+  layer per monitor; the deck reuses `WallContent` in its composite.
 - `modules/frame/` — four 1×1 edge windows whose exclusive zones reserve
   the border ring (and the bar when pinned).
 - `modules/shell/ShellSurface.qml` — full-screen top-layer window per
   monitor: bar, popouts, OSDs and notification popups. Its input mask is the
   left edge band plus whatever is expanded; everything else clicks through.
-- `modules/bar/` — bar entries (`BarItem` marks hoverable entries with a
-  `popout` id).
+- `modules/rail/` — the text rail (left edge only; its rows are fixed in
+  `Rail.qml`, `bar.entries` / `bar.position` are not read). Rows with a
+  `popout` id are hover targets.
 - `modules/popouts/` — `Popouts` container plus one file per popout.
   Tray icons get one popout each (`tray:<item id>`, `TrayMenuPopout`):
   hovering an icon shows the app's DBus menu, submenus drill down behind
@@ -49,14 +63,28 @@ agent and idle inhibitor. Run with `qs -c desktop` (normally via
   VPN connections (nmcli) live in the same popout; past three, only the
   active one stays inline and the rest fold. An active VPN shows as a dot on
   the bar's network icon.
-- `modules/osd/`, `modules/notifications/`, `modules/launcher/`,
-  `modules/areapicker/`, `modules/overview/`, `modules/polkit/` — the
-  remaining windows.
+- `modules/deck/` — the deck overlay (`Deck.qml`): a `view` state
+  (`deck`, `dashboard`, `settings`, `player`, `overview`) moves one camera —
+  the desktop composite (`Desk.qml`: `WallContent` plus a `ScreencopyView`
+  per window) — between card rects. The deck lays the grid, `DeckSystem`,
+  `DeckQuick`, the launcher `Shelf` and `DeckPlaying` around the card; the
+  stations (`Dashboard`, `Settings` with its pages in `settings/`, `Player`)
+  sit behind `Loader`s that are active only while shown, so their scans and
+  timers stop with them. Shift+arrows move between views, Esc steps back.
+  For `overview` the card flies into its cell (`Overview.cellRect`) and the
+  overview window takes over.
+- `modules/hud/` — KGrid map / activity band on a workspace switch.
+- `modules/lock/` — session lock (`WlSessionLock`): grim captures each
+  output, doors close over them, PAM (`lock.pam`) checks the key; a runtime
+  marker lets a restarted shell take an existing lock back.
+- `modules/osd/`, `modules/notifications/`, `modules/areapicker/`,
+  `modules/overview/`, `modules/polkit/` (the WARNING act), `modules/summon/`
+  — the remaining windows.
 
 ## Hover model (read before touching input)
 
 All hover decisions are made in `ShellSurface` by one `HoverHandler` and
-geometry (`Bar.popoutAt`). Do **not** put a hover-enabled `MouseArea` under
+geometry (`Rail.popoutAt`). Do **not** put a hover-enabled `MouseArea` under
 anything that has a `HoverHandler`: in Qt 6 the handler steals the hover
 and the `MouseArea` reports `exited`. Use `HoverHandler` for hover state and
 plain `MouseArea` (no `hoverEnabled`) for clicks everywhere in the surface.
@@ -73,11 +101,18 @@ plain `MouseArea` (no `hoverEnabled`) for clicks everywhere in the surface.
 - `ColumnLayout.implicitWidth` is owned by the layout engine; popout roots
   set `width` explicitly.
 
-## Adding a bar module
+## Adding a rail row
 
-Create `modules/bar/Foo.qml` as a `BarItem { popout: "foo" }`, register it
-in `modules/bar/qmldir`, add a `Component` plus a `registry` key in
-`Bar.qml`, and list the key in `config.json` `bar.entries`.
+Add the row to `modules/rail/Rail.qml` with a `popout` id; `collect()` picks
+up every visible child that has one, so hover and anchoring work at once.
+
+## Adding a settings page
+
+Create `modules/deck/settings/FooPage.qml` (an `Item` filling the page
+area; only one page exists at a time, so start scans in
+`Component.onCompleted` and stop them in `Component.onDestruction`), list
+it in that directory's `qmldir`, and add `["foo", icon, "FOO", "中文"]` to
+`sections` in `Settings.qml` — the page file name is derived from the key.
 
 ## Adding a popout
 
@@ -95,26 +130,26 @@ CalDAV url and username); `config.example.json` is the tracked default and
 
 | Key | Meaning |
 |---|---|
-| `appearance.style` | visual direction: `rim` (default), `ledger`, `capsule`, `signal`, `poster`, `frame`, `classic` — tokens live in `config/Theme.qml`. `frame` draws a rounded border around the screen; the bar slides out of its left band on hover (or stays when pinned / `bar.autoHide: false`), and popouts, the OSD, the dashboard and the notification stack grow out of the frame (`modules/shell/frame.frag`, four panel slots, rebuilt with `qsb` after edits) |
-| `appearance.opacity` | panel alpha multiplier (default `1`); below 1 the Hyprland blur shows through the frame, bar, popouts, dashboard, launcher and summon deck, and the tiles, chips and fields inside them turn into light tints (`Theme.container*`) so it stays visible through them too. The `desktop-*` layerrules in `hypr/hyprland/rules.lua` only blur pixels above alpha 0.5, so keep it above that |
+| `appearance.style` | `lab` (default) — the design the rail, deck, stations, OSD, lock and notifications are drawn in. The older values (`rim`, `ledger`, `capsule`, `signal`, `poster`, `frame`, `classic`) are still accepted but only change the parts built on `config/Theme.qml` (popouts, summon) |
+| `appearance.mode`, `appearance.accent`, `appearance.type`, `appearance.glyph` | `paper` / `ink`; `lime`, `cyan`, `magenta`, `amber`, `violet`; `geometric` (Montserrat + JetBrains Mono), `industrial` (IBM Plex Sans Condensed + Plex Mono), `technical` (Chakra Petch + JetBrains Mono; falls back to Plex when not installed); the activity letter on the wallpaper. All four are on the settings station's APPEARANCE page and on `theme mode/accent/type` |
+| `appearance.opacity` | panel alpha multiplier (default `1`) for the Theme-built panels (popouts, summon); below 1 the Hyprland blur shows through. The `desktop-*` layerrules in `hypr/hyprland/rules.lua` only blur pixels above alpha 0.5, so keep it above that |
 | `animation.scale` | multiplier for all animation durations |
 | `border.thickness` / `border.rounding` | hover ring width; corner rounding of the bar |
 | `bar.width`, `bar.pinThreshold`, `bar.autoHide`, `bar.trayCompact`, `bar.showResources`, `bar.position`, `bar.entries` | bar thickness; drag distance that pins it (a drag on the bar pins it until dragged back or `bar unpin`); hide the bar until hovered (default `true`; `false` keeps it out); fold tray icons behind a chevron that unfolds while hovered or while one of their menus is out (default `true`); CPU/memory meters entry; `left`, `right` or `top`; entry order; available ids `kgrid`, `window`, `spacer`, `media`, `resources`, `tray`, `status`, `notifications`, `clock`, `power` (default: `kgrid`, `spacer`, `tray`, `status`, `clock`, `power`; media, usage and notifications live in the dashboard) |
-| `dashboard.showOnHover`, `dashboard.hotspot`, `dashboard.width` | top-centre panel laid out as tiles: clock, date, latest notifications and the do-not-disturb switch down the left; month calendar over now-playing and CPU/memory/GPU rings in the middle; the day's agenda over the task list on the right. Revealed when the pointer touches the top edge inside a `hotspot` px wide strip (default `true`, 480), or with `SUPER+G` / `qs -c desktop ipc call dashboard toggle`; panel width (default 1160). In frame style it grows out of the top band |
 | `popouts.showOnHover`, `popouts.width`, `popouts.listHeight` | hover reveal; popout width; max list height |
 | `osd.hideDelay`, `kgrid.osd`, `kgrid.hideDelay` | OSD timings; KGrid overlay on/off |
-| `desktopClock.position`, `desktopClock.margin`, `desktopClock.size` | `top-left` … `bottom-right` / `bottom-center` |
 | `notifications.timeout`, `criticalTimeout`, `maxHistory`, `width`, `position` | popup timeouts (0 = never), history size, popup width, corner (`top-right` … `bottom-left`). Every card has a copy button that puts summary and body (markup stripped) on the clipboard. In frame style the stack is a panel welded to the side band and the cards slide out from under it |
 | `idle.inhibitWhenAudio`, `idle.joystickHold` | inhibit while audio plays; seconds to hold after controller input |
-| `launcher.position` | `top` (upper third) or `center` (the search field sits on the screen's centre line, results grow below it) |
-| `launcher.maxResults`, `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@scheme` / `@variant` / `@wallpaper` / `@style` / `@hdr` / `@config` are built-in commands; `@hdr` (or typing `>hdr`) lists the HDR-capable monitors, focused one first, and Enter toggles one) |
+| `actionPrefix`, `calcPrefix`, `clipPrefix`, `emojiPrefix`, `emojiFile`, `fuzzy`, `showDangerous`, `actions` | launcher behaviour and the action list (`name`, `icon`, `description`, `command`, `dangerous`, `enabled`; `@scheme` / `@variant` / `@wallpaper` / `@style` / `@hdr` / `@config` are built-in commands; `@hdr` (or typing `>hdr`) lists the HDR-capable monitors, focused one first, and Enter toggles one) |
+| `lock.pam`, `lock.pamDir` | PAM service the lock authenticates against (default `login`) and the directory it is read from (empty = `/etc/pam.d`; nested tests point it at a `pam_permit` copy) |
+| `player.lyrics` | synced lyrics in the player station (default `true`). The lookup sends the track's title, artist, album and length to `lrclib.net` |
 | `screenshot.directory` | relative to `$HOME` |
 | `resources.interval` | background poll interval in ms |
 | `brightness.external`, `brightness.step` | use ddcutil for external displays; key step in percent |
 
 ## Calendar and tasks
 
-Events and tasks shown in the dashboard (and the calendar popout) come from
+Events and tasks shown in the dashboard station and the rail (and the calendar popout) come from
 `services/Calendar.qml`, which runs the `desktop-calendar` helper for the
 months around today and keeps a per-day index. Sources, all optional:
 
@@ -126,7 +161,7 @@ months around today and keeps a per-day index. Sources, all optional:
   agenda, marked with a hollow dot and a `Due HH:MM` time (task managers such
   as Planify write VTODO, so this is where their dated entries land). The
   collection's `calendar-color` colours both. Ticking a task
-  writes `STATUS:COMPLETED` back, typing into "Add a task" creates one in
+  writes `STATUS:COMPLETED` back; `todo add` (IPC or the helper) creates one in
   `calendar.todoList` (or the first collection that accepts tasks).
   `calendar.collections` limits the calendars shown by name. The last good
   answer is cached under `$XDG_STATE_HOME/desktop-shell/calendar/`, so an
@@ -184,15 +219,18 @@ TZID/UTC times to local time.
 
 ## IPC targets
 
-`bar` (toggle/pin/unpin/isPinned), `desktopClock`, `audio`, `brightness`,
+`deck` (open/toggle `deck`|`dashboard`|`settings`|`player`, close), `lock`
+(lock/isLocked), `osd` (display <label> <icon> <value> — for scripts with
+values of their own), `bar` (toggle/pin/unpin/isPinned — the rail),
+`desktopClock`, `audio`, `brightness`,
 `idle` (toggle/enable/disable/isEnabled/isInhibited/activity), `gameMode`
 (toggle/enable/disable/isEnabled), `notifs`
 (clear/toggleDnd/dnd), `launcher` (toggle/open/close/search/clipboard),
 `overview` (toggle/open/close), `popout` (open <id>/close), `screenshot`
 (region/regionCopy/cancel/capture), `session` (lock/suspend/logout),
 `media` (playPause/next/previous/stop), `wallpaper` (set/get), `calendar` (sync/refresh/status/count/setDir <path>/getDir), `todo` (items/count/toggle <uid>/add <text>), `theme`
-(set <style>/get/cycle — rewrites config.json through the adapter, so keys it does not know are dropped),
-`dashboard` (toggle/open/close), `summon` (toggle/open/center/hide — a deck with clock, workspaces, volume,
+(set <style>/get/cycle/mode <paper|ink>/accent <name>/type <preset> — rewrites config.json through the adapter, so keys it does not know are dropped),
+`dashboard` (toggle/open/close — the dashboard station; also SUPER+G), `summon` (toggle/open/center/hide — a deck with clock, workspaces, volume,
 brightness, media and a search shortcut that scales out of the pointer
 position, or the screen centre; bound to SUPER+D / SUPER+SHIFT+D).
 Call with `qs -c desktop ipc call <target> <function> [args]`.

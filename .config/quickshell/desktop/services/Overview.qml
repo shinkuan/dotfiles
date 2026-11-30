@@ -17,6 +17,25 @@ Singleton {
     property int selY: 1
     property var origin: null   // cell the overview was opened on, for Esc
 
+    // where the grid sits on a w×h screen; the deck aims its card at a cell
+    // of this same layout before handing over
+    function geometry(w: real, h: real): var {
+        const gap = 10, margin = 48, headerH = 96;
+        const cols = KGrid.columns, rows = KGrid.rows;
+        const byW = (w - margin * 2 - gap * (cols - 1)) / cols;
+        const byH = ((h - margin * 2 - headerH - gap * (rows - 1)) / rows) * w / h;
+        const cellW = Math.floor(Math.min(byW, byH, 460));
+        const cellH = Math.round(cellW * h / w);
+        const gridW = cols * cellW + (cols - 1) * gap;
+        const gridH = rows * cellH + (rows - 1) * gap;
+        return { gap, headerH, cellW, cellH, gridW, gridH, x0: Math.round((w - gridW) / 2), y0: Math.round((h - headerH - gridH) / 2) + headerH };
+    }
+
+    function cellRect(w: real, h: real, cx: int, cy: int): var {
+        const g = geometry(w, h);
+        return { x: g.x0 + (cx - 1) * (g.cellW + g.gap), y: g.y0 + (cy - 1) * (g.cellH + g.gap), w: g.cellW, h: g.cellH };
+    }
+
     function show(): void {
         const c = KGrid.current;
         activity = c?.activity ?? (KGrid.activities[0]?.id ?? "main");

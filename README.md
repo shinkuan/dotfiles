@@ -78,54 +78,64 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 `qs -c desktop`,由 `desktop-shell.service` 管理(`Restart=on-failure`,
 `journalctl --user -u desktop-shell` 看 log,`systemctl --user restart desktop-shell` 重啟)。
 
-- **隱藏式 bar**(左側):滑鼠碰到螢幕邊緣就滑出,離開就收;從邊緣往內拖 20px 釘住、
-  反向拖收回;`qs -c desktop ipc call bar toggle` 亦可。全螢幕視窗時整個 bar 停用,只剩 OSD。
+- **風格**:`lab` —— 紙(PAPER)/ 墨(INK)兩種明暗、一個重點色(lime / cyan / magenta / amber / violet)、
+  直角、三套字型(geometric / industrial / technical)。桌布由 shell 自己畫(純色 + 裝飾線 + activity 字母),
+  不用圖片。全部在設定站點的 APPEARANCE 頁切換。
+- **隱藏式 rail**(左側文字選單):滑鼠碰到螢幕邊緣就滑出,離開就收;從邊緣往內拖 20px 釘住、
+  反向拖收回;`qs -c desktop ipc call bar toggle` 亦可。全螢幕視窗時整個 rail 停用,只剩 OSD。
 - **Hover popouts**:滑到 bar 上的模組就展開,點一下完成 —— KGrid 格子、資源、音訊
   (切換輸出/輸入裝置、各 app 音量)、網路(Wi-Fi 連線 / 密碼)、VPN(nmcli:OpenVPN + WireGuard)、
   藍牙、通知中心、月曆、電源(快速開關 + session 按鈕,危險動作要點兩下)。
 - **OSD**:音量 / 麥克風 / 亮度(內建面板走 brightnessctl,外接螢幕走 ddcutil);
-  切換 KGrid 格子時彈出 activity + 5×5 點陣。
+  切換 KGrid 格子時彈出 5×5 地圖與移動路徑,換 activity 時一條橫帶掃過。
 - **通知**:自帶 notification daemon;popup 可中鍵 / 右滑關閉、支援 action 與 inline reply;
   歷史持久化在 `$XDG_STATE_HOME/desktop-shell/`;勿擾模式。
-- **Launcher**(`Super` 單擊 / `Super+Space`):app 搜尋、`>` 動作(色票 / variant / 桌布 /
-  明暗 / 電源…,定義在 `config.json`)、`=` 計算(qalc)、`;` 剪貼簿歷史(cliphist,含圖片縮圖,選到圖片時右側顯示完整預覽)、`:` emoji(複製並輸入)。
-  數學式子直接輸入也會算。
-- **Overview**(`Super+Tab`):目前 activity 的 5×5 格子 + 即時視窗預覽。選取格從目前
+- **Deck**(`Super` 單擊 / `Super+Space`):桌面往後拉成桌上的一張即時卡片,四周是 activity 地圖、
+  系統狀態、快速設定、launcher 書架與正在播放。直接打字就是搜尋:app、`>` 動作(定義在 `config.json`)、
+  `=` 計算(qalc)、`;` 剪貼簿歷史(cliphist)、`:` emoji;數學式子直接輸入也會算。
+  `Shift+←` Dashboard、`Shift+→` 設定、`Shift+↓` 播放器、`Shift+↑` 卡片飛進 Overview;
+  Esc 一層層退回(站點 → deck → 桌面),點卡片直接回桌面。站點只在顯示時載入,關掉就不再輪詢。
+- **Dashboard 站點**(`Super+G` 直接進):時鐘與今日議程、待辦、CPU / GPU / 記憶體遙測與歷史、
+  網路、最近通知、本機資訊。
+- **設定站點**:顯示(依 Hyprland 實際的螢幕排列畫出,1、2、3 台都一樣;亮度 / HDR 在這裡調,
+  排列與模式仍寫在 `hypr/local.lua`)、音訊(輸出 / 輸入、每個 app 一條推桿)、網路(Wi-Fi 畫成網狀圖、
+  有線、VPN)、藍牙雷達、外觀、通知、KGrid、電源 / session、系統。改動即時寫回 `config.json`。
+- **播放器站點**:MPRIS(Spotify 等)大封面、進度尺、控制;LRCLIB 同步歌詞,唱到的那行由左往右填色,
+  點歌詞跳到那裡。查歌詞會把曲名 / 歌手 / 專輯 / 長度送到 `lrclib.net`,`player.lyrics: false` 關閉。
+- **鎖定畫面**(`Super+L`):Quickshell `WlSessionLock`,先截下各螢幕再關門、PAM(`lock.pam`,預設 `login`)
+  驗證;shell 重啟會接回原本的鎖。`qs` 不在時退回 hyprlock。
+- **Overview**(`Super+Tab`,或 deck 裡 `Shift+↑`):目前 activity 的 5×5 格子 + 即時視窗預覽。選取格從目前
   workspace 開始,方向鍵移動時桌面**跟著真的切過去**,Enter 留在選中的格子並關閉,
-  Esc 回到打開時的格子;Tab / 字母鍵換 activity(同樣會切過去)。滑鼠只負責點與拖:
+  Esc 回到打開時的格子,`Shift+↓` 回 deck;Tab / 字母鍵換 activity(同樣會切過去)。滑鼠只負責點與拖:
   點格子切換、點視窗聚焦、中鍵關閉、拖曳視窗到別的格子,hover 不會改變選取。
-- **Dashboard**(`Super+G`,或滑鼠碰螢幕上緣中央):時鐘 / 日期 / 最新通知 + 勿擾在左,
-  月曆、正在播放、CPU/記憶體/GPU 環圈在中間,當天議程與待辦清單在右。
-- **Summon deck**(`Super+D` 在滑鼠位置、`Super+Shift+D` 在螢幕中央):時鐘、KGrid 格子、
+- **Summon 面板**(`Super+D` 在滑鼠位置、`Super+Shift+D` 在螢幕中央):時鐘、KGrid 格子、
   音量 / 亮度、播放控制與 launcher 入口,叫出來時滑鼠正好在正中心。
 - **月曆與待辦**:讀本機 ICS 目錄,設了 `calendar.url` / `calendar.username` 就再接 CalDAV
   伺服器(自架 Radicale 等);密碼用 `desktop-calendar set-password` 存進 systemd-creds。
-  在 dashboard 勾待辦會寫回伺服器。細節見 `.config/quickshell/desktop/README.md`。
+  在 Dashboard 站點勾待辦會寫回伺服器。細節見 `.config/quickshell/desktop/README.md`。
 - **區域截圖**(`Print`、`Super+Shift+S`;`Super+Shift+Alt+S` 直接進剪貼簿):凍結畫面後拖選,
   滑到視窗上會自動吸附,Space 切換 satty / 剪貼簿,Esc 取消。
-- **桌面時鐘**:桌布上的時鐘,電源 popout 或 `qs -c desktop ipc call desktopClock toggle` 開關。
+- **桌面時鐘**:桌布上的時鐘,deck 的快速設定、設定站點或 `qs -c desktop ipc call desktopClock toggle` 開關。
 - **Keep awake**:電源 popout 的開關(`ipc call idle toggle`);播放音訊時自動抑制 idle;
   手把有輸入時也會抑制(`joystick-idle-watch`)。
 - **Polkit 代理**在 shell 內;註冊失敗(例如崩潰自重啟時舊行程還沒放掉 agent)會換 path 軟重載重試,最多 3 次;shell 掛掉時手動跑 `polkit-fallback`。
 
-設定檔:`.config/quickshell/desktop/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。`appearance.style` 切換視覺風格:
-`frame`(repo 出貨值:整個螢幕一圈圓角外框,bar 從左側帶滑出,popout / OSD / dashboard 直接
-從外框長出來)、`rim`(深漆面板 + 受光鑲邊)、`ledger`(規線帳冊、等寬標籤)、
-`capsule`(懸浮膠囊 dock、pill 列)、`signal`(HUD 角標、分段量表)、
-`poster`(實心色塊、粗線標題)、`classic`。
-`bar.position` 可設 `left`(預設)、`right` 或 `top`(水平 bar,popout 從下方彈出);`bar.entries` 決定模組順序與取捨。
-不想改檔案的話:launcher 打 `>style`,或 `qs -c desktop ipc call theme set rim`(`theme cycle` 輪流切;這會由 shell 回寫 config.json,只保留它認得的鍵)。
-色票由 `scheme` / `wallpaper` 產生,shell 熱載入 `$XDG_STATE_HOME/scheme/colours.json`。
+設定檔:`.config/quickshell/desktop/config.json`(不進 git,首次安裝由 `config.example.json` 複製而來),存檔即時生效。
+`appearance.style` 預設 `lab`;`appearance.mode` / `accent` / `type` 也可用 `qs -c desktop ipc call theme mode ink` 之類切換
+(由 shell 回寫 config.json,只保留它認得的鍵)。舊的風格值(`frame`、`rim`、`ledger`…)仍可設,但只影響沿用
+`Theme.qml` 的 popout 與 summon。lab 下 shell 的顏色只看 `config/Tokens.qml`,不用 `scheme` 產生的 `colours.json`;那條管線仍供 GTK / Qt / 終端機使用。
 
 ### 常用快捷鍵
 
 | 鍵 | 動作 |
 |---|---|
-| `Super`(單擊)/ `Super+Space` / `Super+B` | Launcher |
+| `Super`(單擊)/ `Super+Space` / `Super+B` | Deck(launcher) |
+| deck 裡 `Shift+←` / `→` / `↓` / `↑` | Dashboard / 設定 / 播放器 / Overview |
+| `Super+L` | 鎖定 |
 | `Super+V` | 剪貼簿歷史 |
 | `Super+Tab` | Overview |
-| `Super+G` | Dashboard |
-| `Super+D` / `Super+Shift+D` | Summon deck(滑鼠位置 / 螢幕中央) |
+| `Super+G` | Dashboard 站點 |
+| `Super+D` / `Super+Shift+D` | Summon 面板(滑鼠位置 / 螢幕中央) |
 | `Ctrl+Alt+Delete` / `Super+Esc` | 電源 / session 選單 |
 | `Ctrl+Alt+N` | 通知中心;`Ctrl+Alt+C` 清空通知 |
 | `Ctrl+Super+{Z,X,C,A,S,D,Q,W,E,Space}` | 切換 KGrid activity(`Space` = main) |
@@ -169,8 +179,10 @@ separate `git worktree` and test in a nested Hyprland session
    reinstalling.
 
 First-session checklist (things a nested test session cannot exercise):
-hover the left edge and drag the bar to pin it; right-click a tray icon;
-type in the launcher (`Super`); drag a window between cells in the overview
+hover the left edge and drag the rail to pin it; right-click a tray icon;
+type in the deck (`Super`) and walk its stations with Shift+arrows; lock with
+`Super+L` and unlock with the real password; play something in Spotify and
+open the player station; drag a window between cells in the overview
 (`Super+Tab`); run `pkexec true` for the polkit dialog; press a controller
 button and confirm `qs -c desktop ipc call idle isInhibited` says true;
 brightness keys on an external monitor; a real notification with actions.

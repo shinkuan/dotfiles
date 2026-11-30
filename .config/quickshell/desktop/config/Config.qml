@@ -32,10 +32,8 @@ Singleton {
     readonly property alias bar: adapter.bar
     readonly property alias appearance: adapter.appearance
     readonly property alias popouts: adapter.popouts
-    readonly property alias dashboard: adapter.dashboard
     readonly property alias osd: adapter.osd
     readonly property alias kgrid: adapter.kgrid
-    readonly property alias desktopClock: adapter.desktopClock
     readonly property alias calendar: adapter.calendar
     readonly property alias notifications: adapter.notifications
     readonly property alias idle: adapter.idle
@@ -141,11 +139,6 @@ Singleton {
                 // order of bar entries; unknown ids are skipped
                 property list<string> entries: ["kgrid", "spacer", "tray", "status", "clock", "power"]
             }
-            property JsonObject dashboard: JsonObject {
-                property bool showOnHover: true   // top-centre edge reveals it
-                property int hotspot: 480          // width of that edge strip
-                property int width: 1160
-            }
             property JsonObject popouts: JsonObject {
                 property bool showOnHover: true
                 property int width: 340
@@ -157,11 +150,6 @@ Singleton {
             property JsonObject kgrid: JsonObject {
                 property bool osd: true
                 property int hideDelay: 250
-            }
-            property JsonObject desktopClock: JsonObject {
-                property string position: "bottom-right"
-                property int margin: 48
-                property int size: 112   // time height in px; the date scales with it
             }
             property JsonObject calendar: JsonObject {
                 property string dir: ""   // empty: $XDG_DATA_HOME/desktop-shell/calendar
@@ -186,8 +174,6 @@ Singleton {
                 property int joystickHold: 60
             }
             property JsonObject launcher: JsonObject {
-                property int maxResults: 9
-                property string position: "top"   // top (upper third) | center (search field on the screen's centre line)
                 property string actionPrefix: ">"
                 property string calcPrefix: "="
                 property string clipPrefix: ";"

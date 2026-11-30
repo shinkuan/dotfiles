@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import "../../config"
+import "../../ui"
 import "../../services"
 import Quickshell.Hyprland
 import "../../components"
@@ -97,10 +98,9 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.capsule ? 8 : Theme.outlined ? 0 : 6
-        color: input.pressed && !root.dragging ? Colours.alpha(Theme.accent, 0.2) : hover.hovered || root.dragging ? Colours.alpha(Colours.surfaceText, 0.08) : "transparent"
-        border.width: 1
-        border.color: hover.hovered || root.dragging ? Theme.accent : Colours.alpha(Colours.outline, 0.5)
+        color: input.pressed && !root.dragging ? Tokens.alpha(Tokens.accent, 0.2) : hover.hovered || root.dragging ? Tokens.alpha(Tokens.fg, 0.08) : "transparent"
+        border.width: hover.hovered || root.dragging ? 2 : 1
+        border.color: hover.hovered || root.dragging ? Tokens.fg : Tokens.line3
         clip: true
 
         Behavior on color {
@@ -194,17 +194,16 @@ Item {
         anchors.bottomMargin: 4
         width: Math.min(tip.implicitWidth + 16, 320)
         height: tip.implicitHeight + 8
-        radius: 6
-        color: Colours.alpha(Colours.inverseSurface, 0.95)
+        color: Tokens.inv
 
-        StyledText {
+        Txt {
             id: tip
 
             anchors.centerIn: parent
             width: Math.min(implicitWidth, 304)
             text: root.modelData.title || root.cls
-            color: Colours.inverseSurfaceText
-            font.pixelSize: Config.fontSize - 1
+            color: Tokens.invFg
+            font.pixelSize: 12
         }
     }
 }

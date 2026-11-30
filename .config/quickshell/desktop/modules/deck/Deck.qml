@@ -17,7 +17,7 @@ PanelWindow {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property bool focused: monitor?.focused ?? false
     readonly property var cell: KGrid.parse(monitor?.activeWorkspace?.name ?? "")
-    property string view: ""     // "" closed | deck | dashboard | settings | player
+    property string view: ""     // "" closed | deck | dashboard | settings | player | overview
     property bool up: false
     property bool ready: false   // the composite has frames and may cover the desktop
     // the desktop picture: 1 at rest, smaller as the camera pulls back
@@ -29,11 +29,13 @@ PanelWindow {
     property real kDash: view === "dashboard" && ready ? 1 : 0
     property real kSet: view === "settings" && ready ? 1 : 0
     property real kPlay: view === "player" && ready ? 1 : 0
+    property real kOv: view === "overview" && ready ? 1 : 0
 
     Behavior on kDeck { NumberAnimation { duration: Tokens.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
     Behavior on kDash { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
     Behavior on kSet { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
     Behavior on kPlay { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
+    Behavior on kOv { NumberAnimation { duration: Tokens.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.ease } }
 
     // where the card sits in the deck: a quarter in from the sides, a sixth from the top
     readonly property real cardX: Math.round(width / 4)
@@ -61,6 +63,10 @@ PanelWindow {
             return [48, height - 48 - thumbH, thumbS];
         case "player":
             return [width - 48 - thumbW, 48, thumbS];
+        case "overview": {
+            const r = cell ? Overview.cellRect(width, height, cell.x, cell.y) : null;
+            return r ? [r.x, r.y, r.w / width] : [cardX, cardY, cardW / width];
+        }
         }
         return [0, 0, 1];
     }
@@ -187,7 +193,25 @@ PanelWindow {
                 root.up = false;
                 root.ready = false;
                 desk.live = false;
+            } else if (root.view === "overview") {
+                Overview.show();
+                handoff.restart();
             }
+        }
+    }
+
+    // the overview maps over the deck first, then the deck goes without a run back
+    Timer {
+        id: handoff
+
+        interval: 120
+        onTriggered: {
+            root.view = "";
+            if (Launcher.open)
+                Launcher.hide();
+            root.up = false;
+            root.ready = false;
+            desk.live = false;
         }
     }
 
@@ -208,13 +232,14 @@ PanelWindow {
             if (shift && arrow) {
                 const from = { deck: { left: "dashboard", right: "settings", down: "player" }, dashboard: { right: "deck" }, settings: { left: "deck" }, player: { up: "deck" } }[root.view] ?? {};
                 if (root.view === "deck" && arrow === "up") {
-                    root.go("");
-                    Overview.toggle();
+                    root.go("overview");
                 } else if (from[arrow]) {
                     root.go(from[arrow]);
                 }
                 return;
             }
+            if (root.view === "overview")
+                return;
             if (k === Qt.Key_Escape) {
                 root.go(root.view === "deck" ? "" : "deck");
                 return;
@@ -275,6 +300,25 @@ PanelWindow {
             }
         }
 
+        // the overview's cells come up around the card as it flies into its own
+        Repeater {
+            model: root.kOv > 0 ? KGrid.columns * KGrid.rows : 0
+
+            Rectangle {
+                required property int index
+                readonly property var r: Overview.cellRect(root.width, root.height, index % KGrid.columns + 1, Math.floor(index / KGrid.columns) + 1)
+
+                x: r.x
+                y: r.y
+                width: r.w
+                height: r.h
+                opacity: root.kOv
+                color: Tokens.surface
+                border.width: 1
+                border.color: Tokens.line2
+            }
+        }
+
         Desk {
             id: desk
 
@@ -292,7 +336,7 @@ PanelWindow {
             y: root.deskY
             width: root.width * root.deskS
             height: root.height * root.deskS
-            opacity: root.ready && root.view !== "" && root.deskS < 0.98 ? 1 : 0
+            opacity: root.ready && root.view !== "" && root.view !== "overview" && root.deskS < 0.98 ? 1 : 0
 
             Rectangle {
                 anchors.fill: parent

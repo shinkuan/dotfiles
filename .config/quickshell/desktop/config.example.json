@@ -35,16 +35,6 @@
         "refreshMinutes": 10,
         "upcomingDays": 7
     },
-    "dashboard": {
-        "hotspot": 480,
-        "showOnHover": true,
-        "width": 1040
-    },
-    "desktopClock": {
-        "margin": 48,
-        "position": "bottom-right",
-        "size": 112
-    },
     "idle": {
         "inhibitWhenAudio": true,
         "joystickHold": 60
@@ -201,8 +191,6 @@
         "emojiFile": "/usr/share/unicode/emoji/emoji-test.txt",
         "emojiPrefix": ":",
         "fuzzy": true,
-        "maxResults": 9,
-        "position": "top",
         "showDangerous": false
     },
     "lock": {

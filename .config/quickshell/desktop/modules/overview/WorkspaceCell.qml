@@ -1,9 +1,9 @@
 import QtQuick
 import "../../config"
 import "../../services"
-import "../../components"
+import "../../ui"
 
-// One grid cell: a translucent miniature of the monitor. Click to go there; while a
+// One grid cell: a card the size of the monitor in miniature. Click to go there; while a
 // window is dragged it is a drop target. The pointer never moves the selection —
 // that is the keyboard's job. The windows themselves are drawn over the whole
 // grid by the overview.
@@ -18,17 +18,9 @@ Rectangle {
 
     width: overview.cellW
     height: overview.cellH
-    radius: Theme.capsule ? 18 : Theme.outlined ? 0 : Theme.radiusItem
-    color: Colours.alpha(dropTarget ? Colours.mix(Colours.surfaceContainerHigh, Theme.accent, 0.28) : current ? Colours.mix(Colours.surfaceContainerLow, Theme.accent, 0.14) : Colours.surfaceContainerLow, overview.translucency)
-    // the selection frame is drawn by the overview and glides between cells
-    border.width: current || dropTarget ? (Theme.outlined ? 1 : 2) : 1
-    border.color: dropTarget || current ? Theme.accent : Theme.ledger ? Colours.outlineVariant : Colours.alpha(Colours.outlineVariant, 0.6)
-
-    Behavior on color {
-        ColorAnimation {
-            duration: Config.animDurationFast
-        }
-    }
+    color: dropTarget ? Tokens.alpha(Tokens.accent, 0.3) : Tokens.surface
+    border.width: 1
+    border.color: dropTarget ? Tokens.accent : current ? Tokens.line3 : Tokens.line2
 
     MouseArea {
         anchors.fill: parent
@@ -50,13 +42,11 @@ Rectangle {
         }
     }
 
-    StyledText {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: 6
-        text: `${root.cx},${root.cy}`
-        color: root.current ? Theme.accent : Colours.alpha(Colours.surfaceText, 0.75)
-        font.pixelSize: Config.fontSize - 2
-        font.family: Config.fontFamilyMono
+    Lbl {
+        x: 8
+        y: 6
+        text: `X-${String(root.cx).padStart(2, "0")} Y-${String(root.cy).padStart(2, "0")}`
+        color: root.current ? Tokens.fg : Tokens.mute
+        size: 9
     }
 }
