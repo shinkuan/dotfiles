@@ -43,3 +43,4 @@ require("hyprland.execs")
 require("hyprland.rpm")
 require("hyprland.local")  -- per-machine overrides (gitignored; cp local.lua.example -> local.lua)
 require("hyprland.gamemode")
+require("hyprland.xshell_effects")  -- x-shell's window/workspace effects (hyprimate), after kgrid and gamemode
