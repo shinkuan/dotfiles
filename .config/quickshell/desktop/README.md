@@ -93,7 +93,8 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
   over cliphist): the list on the left, the entry in full on the right (text
   numbered, a link's host, a colour swatch, an image on rulers). Enter copies,
   closes and sends the paste keys to the window that had focus (Ctrl+Shift+V
-  for terminals, Ctrl+V elsewhere, through wtype); Shift+Enter only copies.
+  for terminals, Ctrl+V elsewhere, through wtype); Shift+Enter only copies,
+  Ctrl+Enter sends it with AirDrop when airdropd is running.
 - `modules/osd/`, `modules/notifications/`, `modules/areapicker/`,
   `modules/overview/`, `modules/polkit/` (the WARNING act), `modules/summon/`
   — the remaining windows.

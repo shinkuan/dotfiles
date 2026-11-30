@@ -103,6 +103,14 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", `cliphist decode "$1" | wl-copy && sleep 0.15 && wtype ${keys}`, "_", e.id]);
     }
 
+    // to the AirDrop target picked in the AirDrop panel
+    function airdrop(e): void {
+        if (!e || !AirDrop.available)
+            return;
+        hide();
+        AirDrop.shareClip(e.line);
+    }
+
     function remove(e): void {
         if (!e)
             return;

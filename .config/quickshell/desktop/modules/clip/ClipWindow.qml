@@ -404,6 +404,28 @@ PanelWindow {
                     }
                 }
             }
+            Row {
+                anchors.right: parent.right
+                spacing: 8
+
+                Btn {
+                    visible: AirDrop.available && view.e !== null
+                    text: "AIRDROP"
+                    icon: "cell_tower"
+                    onClicked: Clipboard.airdrop(view.e)
+                }
+                Btn {
+                    visible: view.e !== null
+                    text: "COPY"
+                    onClicked: Clipboard.copy(view.e)
+                }
+                Btn {
+                    visible: view.e !== null
+                    text: "PASTE"
+                    primary: true
+                    onClicked: Clipboard.paste(view.e)
+                }
+            }
             Rectangle {
                 y: what.height + 14
                 width: parent.width
@@ -627,7 +649,7 @@ PanelWindow {
             }
             Lbl {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "⏎ PASTE · ⇧⏎ COPY · ↑↓ SELECT · TAB KIND · DEL REMOVE · CTRL+DEL CLEAR ALL · ESC CLOSE"
+                text: `⏎ PASTE · ⇧⏎ COPY${AirDrop.available ? " · CTRL+⏎ AIRDROP" : ""} · ↑↓ SELECT · TAB KIND · DEL REMOVE · CTRL+DEL CLEAR ALL · ESC CLOSE`
             }
             Lbl {
                 anchors.right: parent.right
@@ -650,6 +672,8 @@ PanelWindow {
             e.accepted = true;
             if (k === Qt.Key_Escape)
                 Clipboard.hide();
+            else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && ctrl)
+                Clipboard.airdrop(root.cur);
             else if (k === Qt.Key_Return || k === Qt.Key_Enter)
                 shift ? Clipboard.copy(root.cur) : Clipboard.paste(root.cur);
             else if (k === Qt.Key_Down)
