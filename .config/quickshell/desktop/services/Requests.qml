@@ -15,6 +15,7 @@ Singleton {
     signal closePopouts()
     signal session()
     signal dashboard(string action)
+    signal osd(string label, string icon, real value)
 
     GlobalShortcut {
         appid: "desktop"
@@ -111,6 +112,15 @@ Singleton {
 
         function close(): void {
             root.dashboard("close");
+        }
+    }
+
+    // for scripts with values of their own (keyboard backlight, a fan curve)
+    IpcHandler {
+        target: "osd"
+
+        function display(label: string, icon: string, value: real): void {
+            root.osd(label, icon, value);
         }
     }
 
