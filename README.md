@@ -113,7 +113,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
   音量 / 亮度、播放控制與 launcher 入口,叫出來時滑鼠正好在正中心。
 - **月曆與待辦**:讀本機 ICS 目錄,設了 `calendar.url` / `calendar.username` 就再接 CalDAV
   伺服器(自架 Radicale 等);密碼用 `x-shell-calendar set-password` 存進 systemd-creds。
-  在 Dashboard 站點勾待辦會寫回伺服器。細節見 `.config/quickshell/x-shell/README.md`。
+  在 Dashboard 站點勾待辦會寫回伺服器。細節見 `.config/quickshell/x-shell/docs/development.md`。
 - **區域截圖**(`Print`、`Super+Shift+S`;`Super+Shift+Alt+S` 直接進剪貼簿):凍結畫面後拖選,
   滑到視窗上會自動吸附,Space 切換 satty / 剪貼簿,Esc 取消。
 - **桌面時鐘**:桌布上的時鐘,deck 的快速設定、設定站點或 `qs -c x-shell ipc call desktopClock toggle` 開關。
