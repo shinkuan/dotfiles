@@ -70,6 +70,27 @@ Singleton {
             const i = root.styles.indexOf(adapter.appearance.style);
             root.setStyle(root.styles[(i + 1) % root.styles.length]);
         }
+
+        function mode(name: string): void {
+            root.setAppearance("mode", name, ["paper", "ink"]);
+        }
+
+        function accent(name: string): void {
+            root.setAppearance("accent", name, Object.keys(Tokens.accents));
+        }
+
+        function type(name: string): void {
+            root.setAppearance("type", name, ["geometric", "industrial", "technical"]);
+        }
+    }
+
+    function setAppearance(key: string, value: string, allowed: list<string>): void {
+        if (!allowed.includes(value)) {
+            console.warn("Config: unknown", key, value);
+            return;
+        }
+        adapter.appearance[key] = value;
+        file.writeAdapter();
     }
 
     FileView {
@@ -90,6 +111,10 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string style: "rim"   // rim | ledger | capsule | signal | poster | frame | classic
                 property real opacity: 1       // panel alpha multiplier; below 1 the compositor blur shows through
+                property string mode: "paper"   // paper | ink
+                property string accent: "lime"  // lime | cyan | magenta | amber | violet
+                property string type: "geometric"   // geometric | industrial | technical
+                property bool glyph: true       // the activity letter drawn on the wallpaper
             }
             property JsonObject animation: JsonObject {
                 property real scale: 0.8

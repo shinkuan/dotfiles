@@ -156,6 +156,8 @@ PACKAGES=(
     ttf-jetbrains-mono-nerd
     ttf-noto-nerd
     ttf-ibm-plex
+    ttf-montserrat
+    ttf-chakra-petch
     ttf-material-symbols-variable-git
 
     # ----- Audio (PipeWire) -----

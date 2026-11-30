@@ -11,7 +11,7 @@
 import QtQuick
 import Quickshell
 import "services"
-import "modules/background"
+import "modules/wall"
 import "modules/frame"
 import "modules/shell"
 import "modules/areapicker"
@@ -33,7 +33,7 @@ ShellRoot {
 
             required property ShellScreen modelData
 
-            Background {
+            Wall {
                 screen: scope.modelData
             }
 

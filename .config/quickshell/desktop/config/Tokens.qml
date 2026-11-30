@@ -1,0 +1,73 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+// Paper / ink / one accent. Every new surface reads its colours, type and
+// motion from here; the ink mode is the same system inverted.
+Singleton {
+    id: root
+
+    readonly property bool ink: Config.appearance.mode === "ink"
+
+    readonly property color bg: ink ? "#0c0d0f" : "#e4e2dd"
+    readonly property color surface: ink ? "#141518" : "#edebe7"
+    readonly property color surface2: ink ? "#1a1b1f" : "#f5f4f1"
+    readonly property color sunk: ink ? "#08090a" : "#d9d6d0"
+    readonly property color fg: ink ? "#ebe9e4" : "#111214"
+    readonly property color fg2: ink ? "#bebcb6" : "#3b3b3e"
+    readonly property color mute: ink ? "#77756f" : "#85827c"
+    readonly property color line: alpha(fg, ink ? 0.09 : 0.1)
+    readonly property color line2: alpha(fg, ink ? 0.2 : 0.24)
+    readonly property color line3: alpha(fg, ink ? 0.55 : 0.62)
+    readonly property color glyph: alpha(fg, ink ? 0.12 : 0.15)
+    readonly property color inv: fg
+    readonly property color invFg: ink ? "#0c0d0f" : "#efede9"
+    readonly property color invMute: alpha(invFg, 0.6)
+
+    readonly property var accents: ({
+            lime: "#b9e432",
+            cyan: "#22d0e2",
+            magenta: "#ff3d81",
+            amber: "#ffb21e",
+            violet: "#9583ff"
+        })
+    readonly property color accent: accents[Config.appearance.accent] ?? accents.lime
+    readonly property color accentFg: "#111214"
+    // accent as text on paper needs ink mixed in to stay readable
+    readonly property color accentText: ink ? accent : Qt.tint(accent, Qt.rgba(0.067, 0.071, 0.078, 0.52))
+
+    readonly property color warn: "#ff7a00"
+    readonly property color warnBg: "#0b0b0c"
+    readonly property color warnFg: "#f2f0eb"
+
+    // type presets fall back to IBM Plex, which install.sh always provides
+    readonly property var families: Qt.fontFamilies()
+    function pick(list: list<string>): string {
+        for (const f of list)
+            if (families.includes(f))
+                return f;
+        return list[list.length - 1];
+    }
+    readonly property string preset: Config.appearance.type
+    readonly property string display: preset === "industrial" ? pick(["IBM Plex Sans Condensed", "IBM Plex Sans"]) : preset === "technical" ? pick(["Chakra Petch", "IBM Plex Sans Condensed"]) : pick(["Montserrat", "IBM Plex Sans"])
+    readonly property string body: preset === "industrial" ? pick(["IBM Plex Sans"]) : preset === "technical" ? pick(["Chakra Petch", "IBM Plex Sans"]) : pick(["Montserrat", "IBM Plex Sans"])
+    readonly property string mono: preset === "industrial" ? pick(["IBM Plex Mono"]) : pick(["JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono"])
+    readonly property string cjk: pick(["Noto Sans CJK TC", "Noto Sans TC", "IBM Plex Sans"])
+    readonly property string icons: "Material Symbols Sharp"
+    readonly property int heavy: preset === "geometric" ? Font.ExtraBold : Font.Bold
+    readonly property int bold: preset === "geometric" ? Font.Bold : Font.DemiBold
+    readonly property int thin: preset === "industrial" ? Font.Thin : preset === "technical" ? Font.Light : Font.ExtraLight
+    readonly property real track: 0.16   // label letter spacing, in em
+
+    // motion: Hyprland's `standard` curve in, `emphasizedAccel` out; nothing overshoots
+    readonly property list<real> ease: [0.2, 0, 0, 1, 1, 1]
+    readonly property list<real> easeIn: [0.3, 0, 0.8, 0.15, 1, 1]
+    function ms(v: real): int {
+        return Math.round(v * Config.animSpeed);
+    }
+
+    function alpha(c: color, a: real): color {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
+}
