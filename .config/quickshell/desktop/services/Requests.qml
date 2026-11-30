@@ -38,10 +38,7 @@ Singleton {
         appid: "desktop"
         name: "clipboard"
         description: "Open clipboard history"
-        onPressed: {
-            Launcher.show();
-            Launcher.query = Config.launcher.clipPrefix;
-        }
+        onPressed: Clipboard.toggle()
     }
 
     GlobalShortcut {

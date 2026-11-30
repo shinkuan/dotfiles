@@ -415,32 +415,59 @@ Item {
                             height: 26
                             color: Tokens.accent
                         }
+                        // distance-field text: the current line is scaled up and
+                        // must stay sharp, which native (bitmap) glyphs do not
                         Txt {
                             id: base
+
+                            property var pending: []
+                            property var spans: []   // the laid-out lines: { y, w, h }
 
                             y: 16
                             width: row.width / 1.32
                             text: row.modelData.text || "♪"
                             color: Tokens.mute
+                            renderType: Text.QtRendering
                             font.family: Tokens.display
                             font.weight: Tokens.bold
                             font.pixelSize: 30
                             wrapMode: Text.Wrap
+                            onLineLaidOut: line => {
+                                if (line.number === 0)
+                                    pending = [];
+                                pending.push({ y: line.y, w: line.implicitWidth, h: line.height });
+                                if (line.isLast)
+                                    spans = pending;
+                            }
                         }
-                        // the sung part, clipped over the unsung
-                        Item {
-                            y: 16
-                            width: base.width * row.fill
-                            height: base.height
-                            clip: true
-                            visible: row.cur
+                        // the sung part, one wrapped line after the other: each
+                        // line's strip fills only once the line above is done
+                        Repeater {
+                            model: row.cur ? base.spans : []
 
-                            Txt {
-                                width: base.width
-                                text: base.text
-                                color: Tokens.fg
-                                font: base.font
-                                wrapMode: Text.Wrap
+                            Item {
+                                id: strip
+
+                                required property var modelData
+                                required property int index
+                                readonly property real before: base.spans.slice(0, index).reduce((a, s) => a + s.w, 0)
+                                readonly property real total: base.spans.reduce((a, s) => a + s.w, 0)
+
+                                x: base.x
+                                y: base.y + modelData.y
+                                width: Math.max(0, Math.min(modelData.w, row.fill * total - before))
+                                height: modelData.h
+                                clip: true
+
+                                Txt {
+                                    y: -strip.modelData.y
+                                    width: base.width
+                                    text: base.text
+                                    color: Tokens.fg
+                                    renderType: Text.QtRendering
+                                    font: base.font
+                                    wrapMode: Text.Wrap
+                                }
                             }
                         }
                         MouseArea {

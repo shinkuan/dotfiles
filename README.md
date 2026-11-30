@@ -132,7 +132,7 @@ systemd user service 拉起 desktop shell、hypridle 與手把 idle watcher。
 | `Super`(單擊)/ `Super+Space` / `Super+B` | Deck(launcher) |
 | deck 裡 `Shift+←` / `→` / `↓` / `↑` | Dashboard / 設定 / 播放器 / Overview |
 | `Super+L` | 鎖定 |
-| `Super+V` | 剪貼簿歷史 |
+| `Super+V` | 剪貼簿面板(Enter 直接貼回原視窗,Shift+Enter 只複製,圖片 / 文字 / 連結 / 色碼預覽) |
 | `Super+Tab` | Overview |
 | `Super+G` | Dashboard 站點 |
 | `Super+D` / `Super+Shift+D` | Summon 面板(滑鼠位置 / 螢幕中央) |

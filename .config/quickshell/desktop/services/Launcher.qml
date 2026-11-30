@@ -487,8 +487,7 @@ Singleton {
         }
 
         function clipboard(): void {
-            root.show();
-            root.query = Config.launcher.clipPrefix;
+            Clipboard.show();
         }
     }
 }

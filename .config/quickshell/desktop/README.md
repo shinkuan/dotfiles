@@ -89,6 +89,11 @@ inhibitor. Run with `qs -c desktop` (normally via `desktop-shell.service`).
 - `modules/lock/` — session lock (`WlSessionLock`): grim captures each
   output, doors close over them, PAM (`lock.pam`) checks the key; a runtime
   marker lets a restarted shell take an existing lock back.
+- `modules/clip/` — the clipboard panel (SUPER+V, `services/Clipboard.qml`
+  over cliphist): the list on the left, the entry in full on the right (text
+  numbered, a link's host, a colour swatch, an image on rulers). Enter copies,
+  closes and sends the paste keys to the window that had focus (Ctrl+Shift+V
+  for terminals, Ctrl+V elsewhere, through wtype); Shift+Enter only copies.
 - `modules/osd/`, `modules/notifications/`, `modules/areapicker/`,
   `modules/overview/`, `modules/polkit/` (the WARNING act), `modules/summon/`
   — the remaining windows.
@@ -232,7 +237,8 @@ TZID/UTC times to local time.
 
 ## IPC targets
 
-`deck` (open/toggle `deck`|`dashboard`|`settings`|`player`, close), `lock`
+`deck` (open/toggle `deck`|`dashboard`|`settings`|`player`, close),
+`clipboard` (toggle/open/close), `lock`
 (lock/isLocked), `osd` (display <label> <icon> <value> — for scripts with
 values of their own), `bar` (toggle/pin/unpin/isPinned — the rail),
 `desktopClock`, `audio`, `brightness`,
