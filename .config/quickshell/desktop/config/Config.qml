@@ -43,6 +43,7 @@ Singleton {
     readonly property alias screenshot: adapter.screenshot
     readonly property alias resources: adapter.resources
     readonly property alias brightness: adapter.brightness
+    readonly property alias lock: adapter.lock
     readonly property list<string> styles: ["lab", "rim", "ledger", "capsule", "signal", "poster", "frame", "classic"]
 
     // writes config.json back through the adapter (keys are preserved)
@@ -194,6 +195,10 @@ Singleton {
             }
             property JsonObject resources: JsonObject {
                 property int interval: 2000
+            }
+            property JsonObject lock: JsonObject {
+                property string pam: "login"     // PAM service that authenticates the lock
+                property string pamDir: ""       // empty: /etc/pam.d
             }
             property JsonObject brightness: JsonObject {
                 property bool external: true

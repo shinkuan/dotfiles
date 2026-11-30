@@ -9,3 +9,5 @@ Grow 1.0 Grow.qml
 Decode 1.0 Decode.qml
 Roll 1.0 Roll.qml
 Flash 1.0 Flash.qml
+Hazard 1.0 Hazard.qml
+WarningAct 1.0 WarningAct.qml

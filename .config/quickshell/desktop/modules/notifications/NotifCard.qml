@@ -146,6 +146,7 @@ Surface {
             Tag {
                 visible: root.warning
                 text: "CRITICAL"
+                accent: true
                 color: Tokens.warn
             }
 

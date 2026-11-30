@@ -7,8 +7,11 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // the shell's own lock answers this; hyprlock only covers a shell that is gone
+    signal lockRequested
+
     function lock(): void {
-        Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock"]);
+        root.lockRequested();
     }
 
     function suspend(): void {
